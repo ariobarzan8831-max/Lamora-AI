@@ -963,6 +963,10 @@ body.simple .upload-status-row{background:none!important;border:none!important;p
 .lm-plot.full{position:fixed;inset:0;z-index:99998;border-radius:0;margin:0;display:flex;flex-direction:column;background:var(--bg);padding-top:env(safe-area-inset-top)}
 .lm-plot.full .lm-plot-wrap{flex:1;min-height:0}
 .lm-plot.full canvas{height:100%}
+.lm-voice-transcript{max-width:min(88vw,560px);min-height:26px;margin:14px auto 0;padding:0 8px;text-align:center;font-size:16px;line-height:1.8;color:var(--ink);opacity:.95}
+.lm-voice-caption{max-width:min(88vw,560px);max-height:22vh;overflow:hidden;margin:8px auto 0;padding:0 8px;text-align:center;font-size:13.5px;line-height:1.9;color:var(--dim)}
+.lm-voice-orb{cursor:pointer}
+.lm-voice-hint{box-sizing:border-box;width:100%;padding:0 24px;text-align:center}
 </style>
 </head>
 <body>
@@ -973,7 +977,9 @@ body.simple .upload-status-row{background:none!important;border:none!important;p
   <div class="lm-voice-orb"><div class="lm-voice-core"></div></div>
   <div class="lm-voice-title">LAMORA VOICE</div>
   <div class="lm-voice-status" id="lamoraVoiceStatus">در حال آماده‌سازی گفت‌وگو...</div>
-  <div class="lm-voice-hint">برای پایان گفت‌وگو، دکمه × را بزن</div>
+  <div class="lm-voice-transcript" id="lamoraVoiceTranscript" dir="rtl"></div>
+  <div class="lm-voice-caption" id="lamoraVoiceCaption" dir="rtl"></div>
+  <div class="lm-voice-hint">حرفت که تموم شد کمی مکث کن، یا روی دایره بزن تا فوری ارسال بشه</div>
 </div>
 
 <template id="gemTemplate">
@@ -4535,6 +4541,206 @@ body.simple .upload-status-row{background:none!important;border:none!important;p
       var pieces=_split(safe);
       return pieces.map(function(p){ return p.replace(/\u0002PLOT(\d+)\u0002/g,function(_,i){ return '\n'+stash[+i]+'\n'; }); });
     };
+  })();
+
+  /* ===== v6: accurate speech capture + natural Persian voice reply ===== */
+  var voiceTranscriptEl=document.getElementById('lamoraVoiceTranscript'), voiceCaptionEl=document.getElementById('lamoraVoiceCaption');
+  function setTranscript(t){ if(voiceTranscriptEl) voiceTranscriptEl.textContent=t||''; }
+  function setCaption(t){ if(voiceCaptionEl) voiceCaptionEl.textContent=t||''; }
+  function normFa(t){
+    return String(t||'').replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/ـ/g,'').replace(/[\u200B\u200E\u200F]/g,'').replace(/\s+/g,' ').trim();
+  }
+  var voiceFinishNow=null;
+
+  (function(){
+    var STT_RULES="\n\n[دقت در درک گفتار] متن کاربر را یک سیستم تشخیص گفتار نوشته است؛ ممکن است کلمات هم‌صدا یا مشابه را اشتباه نوشته باشد، علامت نگارشی نداشته باشد، یا عددها و اصطلاحات درسی (مثل مشتق، تابع، ریشه، مول، سهمی) تحریف شده باشند. قبل از پاسخ، منظور واقعی را با توجه به موضوع و گفت‌وگوی قبلی حدس بزن و خطاهای احتمالی را بی‌سروصدا اصلاح کن. فقط اگر واقعاً مبهم بود، یک سؤال کوتاه بپرس. [زبان پاسخ] همیشه با فارسی روان و معیار پاسخ بده؛ واژه‌های انگلیسی را فقط در صورت لزوم و همراه معادل فارسی بگو.";
+    var _bsi6=buildSystemInstruction;
+    buildSystemInstruction=function(a,b){ var t=_bsi6(a,b); if(voiceMode) t+=STT_RULES; return t; };
+  })();
+
+  // ---- speech recognition: continuous, own silence detection, rebuilt transcript ----
+  startVoiceRecognition=function(){
+    if(!voiceMode || voiceSpeaking || !SpeechRecognitionAPI) return;
+    stopVoiceRecognition();
+    var rec=new SpeechRecognitionAPI();
+    voiceRecognition=rec;
+    rec.lang='fa-IR'; rec.continuous=true; rec.interimResults=true; rec.maxAlternatives=3;
+    var text='', timer=null, done=false;
+    function build(ev){
+      var out=[];
+      for(var i=0;i<ev.results.length;i++){
+        var r=ev.results[i], best=r[0];
+        if(r.isFinal) for(var k=1;k<r.length;k++){ if((r[k].confidence||0)>(best.confidence||0)+0.15) best=r[k]; }
+        out.push((best.transcript||'').trim());
+      }
+      return normFa(out.join(' '));
+    }
+    function restart(msg){
+      if(!voiceMode||voiceSpeaking) return;
+      setVoiceVisual('listening',msg||'منتظرم صحبت کنی...');
+      if(voiceRestartTimer) clearTimeout(voiceRestartTimer);
+      voiceRestartTimer=setTimeout(startVoiceRecognition,500);
+    }
+    function finish(){
+      if(done) return; done=true;
+      if(timer){ clearTimeout(timer); timer=null; }
+      voiceFinishNow=null;
+      try{ rec.onend=null; rec.onresult=null; rec.stop(); }catch(e){}
+      if(voiceRecognition===rec) voiceRecognition=null;
+      if(!voiceMode) return;
+      var spoken=normFa(text);
+      if(spoken.length>=2 && !sendBtn.disabled){
+        input.value=spoken; input.dispatchEvent(new Event('input',{bubbles:true}));
+        setTranscript(spoken); setCaption('');
+        setVoiceVisual('thinking','در حال فکر کردن...');
+        handleSend();
+      }else restart();
+    }
+    voiceFinishNow=function(){ if(text) finish(); };
+    rec.onresult=function(ev){
+      text=build(ev);
+      setTranscript(text);
+      input.value=text; input.dispatchEvent(new Event('input',{bubbles:true}));
+      setVoiceVisual('listening','دارم گوش می‌دم...');
+      if(timer) clearTimeout(timer);
+      timer=setTimeout(finish, text.length<14?2200:1700);
+    };
+    rec.onerror=function(ev){
+      if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){ voiceFinishNow=null; closeVoiceExperience(); voiceToast('دسترسی میکروفون داده نشد؛ مجوز میکروفون مرورگر را فعال کن.'); }
+      else if(ev.error==='network') voiceToast('تشخیص گفتار به اینترنت نیاز دارد؛ اتصال را بررسی کن.');
+      else if(ev.error==='audio-capture') voiceToast('میکروفون پیدا نشد.');
+    };
+    rec.onend=function(){
+      if(voiceRecognition===rec) voiceRecognition=null;
+      if(done) return;
+      if(text) finish(); else { done=true; restart(); }
+    };
+    setTranscript(''); setCaption('');
+    setVoiceVisual('listening','منتظرم صحبت کنی...');
+    try{ rec.start(); }catch(e){ voiceRestartTimer=setTimeout(startVoiceRecognition,900); }
+  };
+
+  // ---- audio playback + Gemini TTS ----
+  var ttsCtx=null, ttsSrc=null, ttsCooldownUntil=0, ttsGoodModel=null, ttsLangOk=true;
+  var TTS_MODELS=['gemini-3.1-flash-tts-preview','gemini-2.5-flash-preview-tts'];
+  function ttsVoiceName(){ try{ return localStorage.getItem('lamora_tts_voice')||'Kore'; }catch(e){ return 'Kore'; } }
+  function ensureAudio(){
+    try{
+      if(!ttsCtx){ var AC=window.AudioContext||window.webkitAudioContext; if(AC) ttsCtx=new AC(); }
+      if(ttsCtx&&ttsCtx.state==='suspended') ttsCtx.resume();
+    }catch(e){}
+    return ttsCtx;
+  }
+  function stopAudio(){
+    if(ttsSrc){ try{ ttsSrc.onended=null; ttsSrc.stop(); }catch(e){} ttsSrc=null; }
+    if(window.speechSynthesis) try{ window.speechSynthesis.cancel(); }catch(e){}
+  }
+  function geminiTtsOn(){ return Date.now()>ttsCooldownUntil; }
+  function pcmToBuffer(b64,mime){
+    var m=/rate=(\d+)/.exec(mime||''), rate=m?parseInt(m[1],10):24000;
+    var bin=atob(b64), n=bin.length>>1, f=new Float32Array(n);
+    for(var i=0;i<n;i++){ var v=bin.charCodeAt(2*i)|(bin.charCodeAt(2*i+1)<<8); if(v>=32768)v-=65536; f[i]=v/32768; }
+    var buf=ttsCtx.createBuffer(1,n,rate); buf.copyToChannel(f,0); return buf;
+  }
+  function fetchTts(text){
+    return new Promise(function(resolve){
+      if(!ensureAudio()||!geminiTtsOn()){ resolve(null); return; }
+      var prompt="Read the following aloud in natural, warm, fluent Persian (Farsi), like a friendly and clear teacher, at a calm steady pace:\n"+text;
+      var models=ttsGoodModel?[ttsGoodModel]:TTS_MODELS.slice();
+      var gotRateLimit=false;
+      function attempt(mi,withLang){
+        if(mi>=models.length){ ttsCooldownUntil=Date.now()+(gotRateLimit?60000:300000); resolve(null); return; }
+        var sc={voiceConfig:{prebuiltVoiceConfig:{voiceName:ttsVoiceName()}}};
+        if(withLang&&ttsLangOk) sc.languageCode='fa-IR';
+        var body={contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:sc}};
+        var ctl=new AbortController(), to=setTimeout(function(){ ctl.abort(); },25000);
+        gemFetch(GBASE+'/v1beta/models/'+models[mi]+':generateContent',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ctl.signal})
+          .then(function(r){ clearTimeout(to); return r.json().then(function(d){ return {r:r,d:d}; }); })
+          .then(function(x){
+            if(x.r.status===429) gotRateLimit=true;
+            if(x.r.status===400&&withLang&&ttsLangOk){ ttsLangOk=false; return attempt(mi,false); }
+            var part=x.r.ok&&x.d&&x.d.candidates&&x.d.candidates[0]&&x.d.candidates[0].content&&x.d.candidates[0].content.parts&&x.d.candidates[0].content.parts.filter(function(p){return p.inlineData||p.inline_data;})[0];
+            var inl=part&&(part.inlineData||part.inline_data);
+            if(inl&&inl.data){ ttsGoodModel=models[mi]; resolve(pcmToBuffer(inl.data,inl.mimeType||inl.mime_type)); return; }
+            attempt(mi+1,withLang);
+          })
+          .catch(function(){ clearTimeout(to); attempt(mi+1,withLang); });
+      }
+      attempt(0,true);
+    });
+  }
+  function bestFaVoice(){
+    var vs=(window.speechSynthesis&&window.speechSynthesis.getVoices())||[];
+    var fa=vs.filter(function(v){ return /^fa([-_]|$)/i.test(v.lang)||/persian|farsi|فارسی/i.test(v.name); });
+    return fa.find(function(v){return /google|natural|online|neural/i.test(v.name);})||fa[0]||null;
+  }
+  function speakBrowser(text,cb){
+    if(!window.speechSynthesis){ cb(); return; }
+    var u=new SpeechSynthesisUtterance(text); u.lang='fa-IR'; u.rate=0.98;
+    var v=bestFaVoice(); if(v) u.voice=v;
+    var fired=false, guard=setTimeout(function(){ if(!fired){fired=true;cb();} },20000);
+    u.onend=u.onerror=function(){ if(fired) return; fired=true; clearTimeout(guard); cb(); };
+    window.speechSynthesis.speak(u);
+  }
+  function groupChunks(chunks){
+    var out=[],cur='';
+    chunks.forEach(function(c){
+      var lim=out.length===0?240:430;
+      if(cur&&(cur+' '+c).length>lim){ out.push(cur); cur=c; } else cur=cur?cur+' '+c:c;
+    });
+    if(cur) out.push(cur);
+    return out;
+  }
+  speakVoiceReply=function(text){
+    if(!voiceMode){ return; }
+    if(voiceWatchdog){ clearTimeout(voiceWatchdog); voiceWatchdog=null; }
+    stopVoiceRecognition(); stopAudio();
+    var groups=groupChunks(voiceChunks(voiceCleanText(text)));
+    if(!groups.length){ voiceResume(); return; }
+    var token=++voiceQueueToken, fetches=[];
+    function get(i){ if(i>=groups.length) return null; if(!fetches[i]) fetches[i]=fetchTts(groups[i]); return fetches[i]; }
+    voiceSpeaking=true; voiceBtn.classList.add('speaking'); voiceBtn.classList.remove('active');
+    setVoiceVisual('thinking','در حال آماده‌سازی صدا...');
+    var warned=false;
+    function end(){
+      if(token!==voiceQueueToken) return;
+      voiceSpeaking=false; voiceBtn.classList.remove('speaking'); setCaption('');
+      if(voiceMode){ voiceBtn.classList.add('active'); voiceResume(); }
+    }
+    function step(i){
+      if(token!==voiceQueueToken||!voiceMode) return;
+      if(i>=groups.length){ end(); return; }
+      var pr=get(i);
+      (pr||Promise.resolve(null)).then(function(buf){
+        if(token!==voiceQueueToken||!voiceMode) return;
+        setVoiceVisual('speaking','لامورا در حال پاسخ دادن است...'); setCaption(groups[i]);
+        if(buf){
+          get(i+1); // prefetch next while this one plays
+          var src=ttsCtx.createBufferSource(); src.buffer=buf; src.connect(ttsCtx.destination); ttsSrc=src;
+          src.onended=function(){ if(ttsSrc===src) ttsSrc=null; step(i+1); };
+          try{ src.start(); }catch(e){ step(i+1); }
+        }else{
+          if(!bestFaVoice()&&!warned&&!voiceWarnedNoFa){ warned=voiceWarnedNoFa=true; voiceToast('صدای فارسی روی این دستگاه نصب نیست؛ متن جواب را روی صفحه بخوان.'); }
+          speakBrowser(groups[i],function(){ step(i+1); });
+        }
+      });
+    }
+    step(0);
+  };
+
+  // orb tap: send now while listening, interrupt while speaking
+  (function(){
+    var orb=document.querySelector('.lm-voice-orb');
+    if(voiceBtn) voiceBtn.addEventListener('pointerdown',ensureAudio,true);
+    if(!orb) return;
+    orb.addEventListener('click',function(){
+      ensureAudio();
+      if(voiceSpeaking){ voiceQueueToken++; stopAudio(); voiceSpeaking=false; voiceBtn.classList.remove('speaking'); setCaption(''); if(voiceMode){ voiceBtn.classList.add('active'); voiceResume(); } }
+      else if(voiceFinishNow) voiceFinishNow();
+    });
+    var _closeV6=closeVoiceExperience;
+    closeVoiceExperience=function(){ voiceFinishNow=null; stopAudio(); setTranscript(''); setCaption(''); _closeV6(); };
+    var cb=document.getElementById('lamoraVoiceClose'); if(cb) cb.addEventListener('click',function(){ stopAudio(); });
   })();
 
   initParticles();
