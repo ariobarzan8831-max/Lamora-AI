@@ -968,6 +968,19 @@ body.simple .upload-status-row{background:none!important;border:none!important;p
 .lm-voice-orb{cursor:pointer}
 .lm-voice-hint{box-sizing:border-box;width:100%;padding:0 24px;text-align:center}
 </style>
+<style id="lamora-voice-log-style">
+.lm-voice-overlay{justify-content:flex-start!important;padding-top:calc(64px + env(safe-area-inset-top))!important}
+.lm-voice-orb{width:min(34vw,150px)!important;height:min(34vw,150px)!important;margin-bottom:22px!important}
+.lm-voice-caption{display:none!important}
+.lm-voice-transcript{min-height:0!important;margin-top:8px!important;font-size:14px!important;opacity:.75}
+.lm-voice-log{flex:1;min-height:0;width:min(92vw,600px);margin:12px auto 64px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:6px 4px;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
+.lm-vmsg{max-width:88%;padding:10px 14px;border-radius:16px;font-size:14.5px;line-height:1.95;white-space:pre-wrap;word-break:break-word;direction:rtl;text-align:right}
+.lm-vmsg small{display:block;font-size:11px;opacity:.6;margin-bottom:2px}
+.lm-vmsg.user{align-self:flex-start;background:#1b160d;border:1px solid #6e5428;color:#f1dfb4}
+.lm-vmsg.ai{align-self:flex-end;background:#251d0f;border:1px solid #b58a3c;color:#ffeec4}
+.lm-voice-log:empty{display:none}
+</style>
+<script src="native-speech.js"></script>
 </head>
 <body>
 
@@ -979,6 +992,7 @@ body.simple .upload-status-row{background:none!important;border:none!important;p
   <div class="lm-voice-status" id="lamoraVoiceStatus">در حال آماده‌سازی گفت‌وگو...</div>
   <div class="lm-voice-transcript" id="lamoraVoiceTranscript" dir="rtl"></div>
   <div class="lm-voice-caption" id="lamoraVoiceCaption" dir="rtl"></div>
+  <div class="lm-voice-log" id="lamoraVoiceLog" dir="rtl"></div>
   <div class="lm-voice-hint">حرفت که تموم شد کمی مکث کن، یا روی دایره بزن تا فوری ارسال بشه</div>
 </div>
 
@@ -4547,6 +4561,16 @@ body.simple .upload-status-row{background:none!important;border:none!important;p
   var voiceTranscriptEl=document.getElementById('lamoraVoiceTranscript'), voiceCaptionEl=document.getElementById('lamoraVoiceCaption');
   function setTranscript(t){ if(voiceTranscriptEl) voiceTranscriptEl.textContent=t||''; }
   function setCaption(t){ if(voiceCaptionEl) voiceCaptionEl.textContent=t||''; }
+  var voiceLogEl=document.getElementById('lamoraVoiceLog');
+  function addVoiceLog(role,text){
+    if(!voiceLogEl||!text) return;
+    var d=document.createElement('div'); d.className='lm-vmsg '+role;
+    var h=document.createElement('small'); h.textContent=role==='user'?'تو':'لامورا';
+    var b=document.createElement('span'); b.textContent=text;
+    d.appendChild(h); d.appendChild(b); voiceLogEl.appendChild(d);
+    voiceLogEl.scrollTop=voiceLogEl.scrollHeight;
+  }
+  function clearVoiceLog(){ if(voiceLogEl) voiceLogEl.innerHTML=''; }
   function normFa(t){
     return String(t||'').replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/ـ/g,'').replace(/[\u200B\u200E\u200F]/g,'').replace(/\s+/g,' ').trim();
   }
@@ -4591,7 +4615,7 @@ body.simple .upload-status-row{background:none!important;border:none!important;p
       var spoken=normFa(text);
       if(spoken.length>=2 && !sendBtn.disabled){
         input.value=spoken; input.dispatchEvent(new Event('input',{bubbles:true}));
-        setTranscript(spoken); setCaption('');
+        setTranscript(spoken); setCaption(''); addVoiceLog('user',spoken);
         setVoiceVisual('thinking','در حال فکر کردن...');
         handleSend();
       }else restart();
@@ -4693,6 +4717,7 @@ body.simple .upload-status-row{background:none!important;border:none!important;p
   }
   speakVoiceReply=function(text){
     if(!voiceMode){ return; }
+    addVoiceLog('ai',String(voiceCleanText(text)||'').trim());
     if(voiceWatchdog){ clearTimeout(voiceWatchdog); voiceWatchdog=null; }
     stopVoiceRecognition(); stopAudio();
     var groups=groupChunks(voiceChunks(voiceCleanText(text)));
@@ -4739,7 +4764,7 @@ body.simple .upload-status-row{background:none!important;border:none!important;p
       else if(voiceFinishNow) voiceFinishNow();
     });
     var _closeV6=closeVoiceExperience;
-    closeVoiceExperience=function(){ voiceFinishNow=null; stopAudio(); setTranscript(''); setCaption(''); _closeV6(); };
+    closeVoiceExperience=function(){ voiceFinishNow=null; stopAudio(); setTranscript(''); setCaption(''); clearVoiceLog(); _closeV6(); };
     var cb=document.getElementById('lamoraVoiceClose'); if(cb) cb.addEventListener('click',function(){ stopAudio(); });
   })();
 
