@@ -923,10 +923,58 @@ body.simple .bubble.typing::before{content:"";display:block;width:8px;height:8px
 @keyframes lmPulse{0%,100%{opacity:.25;transform:scale(.75)}50%{opacity:1;transform:scale(1)}}
 body.simple .upload-status-row{background:none!important;border:none!important;padding:4px 0!important}
 </style>
+
+<style id="lamora-voice-style">
+.voice-chat-btn{width:38px;height:38px;flex-shrink:0;border-radius:50%;border:1px solid rgba(205,160,65,.4);background:#111;color:#d9ad54;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.2s}
+.voice-chat-btn svg{width:19px;height:19px}.voice-chat-btn:hover{border-color:#e4bd68;color:#ffe4a0}
+.voice-chat-btn.active,.voice-chat-btn.speaking{background:#111;color:#f4cc72;border-color:#d6a94e;box-shadow:0 0 18px #bd8b3540}
+.lm-voice-overlay{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(ellipse at center,#252016 0%,#090909 58%,#030303 100%);color:#f5e4bd;padding:24px;}
+.lm-voice-overlay.open{display:flex}.lm-voice-close{position:absolute;top:calc(18px + env(safe-area-inset-top));right:20px;width:44px;height:44px;border-radius:50%;border:1px solid #8e6d32;background:#15120d;color:#e9c779;font-size:25px;cursor:pointer}
+.lm-voice-orb{width:min(58vw,250px);height:min(58vw,250px);position:relative;border-radius:50%;display:grid;place-items:center;margin-bottom:38px;isolation:isolate;filter:drop-shadow(0 0 28px #d6a34455)}
+.lm-voice-orb:before,.lm-voice-orb:after{content:"";position:absolute;inset:-13px;border-radius:50%;border:1px solid #d5a94d80;box-shadow:0 0 24px #d7a94b25,inset 0 0 24px #d7a94b20;transition:.25s}
+.lm-voice-orb:after{inset:-26px;border-color:#c49a4b40}
+.lm-voice-core{width:100%;height:100%;border-radius:50%;position:relative;overflow:hidden;background:radial-gradient(circle at 35% 28%,#514022 0%,#211a10 24%,#090909 65%,#000 100%);border:2px solid #d4a84e;box-shadow:inset 0 0 35px #d5a64d55,0 0 35px #c79a3d50;animation:lmOrbFloat 4s ease-in-out infinite}
+.lm-voice-core:before{content:"";position:absolute;inset:12%;border-radius:50%;background:conic-gradient(from 0deg,transparent,#f3d17c88,transparent,#a87526aa,transparent);filter:blur(13px);animation:lmOrbSpin 7s linear infinite}
+.lm-voice-core:after{content:"";position:absolute;inset:27%;border-radius:50%;background:radial-gradient(circle,#f9df9b 0%,#d4a84e 18%,#6b4b1b 45%,transparent 72%);filter:blur(8px);opacity:.85}
+.lm-voice-overlay.listening .lm-voice-orb:before{animation:lmRing 1.1s ease-out infinite}.lm-voice-overlay.listening .lm-voice-orb:after{animation:lmRing 1.1s ease-out .35s infinite}
+.lm-voice-overlay.listening .lm-voice-core{animation:lmOrbTalk .8s ease-in-out infinite alternate}
+.lm-voice-overlay.speaking .lm-voice-core{animation:lmOrbTalk .48s ease-in-out infinite alternate}.lm-voice-overlay.speaking .lm-voice-orb:before{animation:lmRing .8s ease-out infinite}
+.lm-voice-title{font-size:22px;font-weight:700;letter-spacing:.3px;color:#f4d58c}.lm-voice-status{margin-top:12px;color:#c5b48e;font-size:14px;text-align:center;min-height:24px}
+.lm-voice-hint{position:absolute;bottom:calc(28px + env(safe-area-inset-bottom));font-size:12px;color:#9e8a61}
+@keyframes lmOrbFloat{0%,100%{transform:scale(.97) translateY(0)}50%{transform:scale(1.02) translateY(-5px)}}
+@keyframes lmOrbSpin{to{transform:rotate(360deg)}}@keyframes lmOrbTalk{from{transform:scale(.94)}to{transform:scale(1.09)}}
+@keyframes lmRing{0%{transform:scale(.92);opacity:.85}100%{transform:scale(1.28);opacity:0}}
+@media(max-width:480px){.voice-chat-btn{width:36px;height:36px}}
+@media(prefers-reduced-motion:reduce){.lm-voice-core,.lm-voice-core:before{animation:none!important}}
+</style>
+
+<style id="lm-plot-style">
+.lm-plot{margin:12px 0;border:1px solid var(--line-strong);border-radius:14px;background:var(--bg-soft);overflow:hidden;direction:rtl;position:relative}
+.lm-plot-head{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);background:var(--surface)}
+.lm-plot-title{flex:1;min-width:0;font-weight:700;font-size:13.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lm-plot-btn{width:30px;height:30px;flex-shrink:0;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--dim);cursor:pointer;font-size:15px;line-height:1;display:inline-flex;align-items:center;justify-content:center;font-family:var(--font-body);transition:.15s}
+.lm-plot-btn:hover{color:var(--ink);border-color:var(--line-strong)}
+.lm-plot-wrap{position:relative;width:100%}
+.lm-plot canvas{display:block;width:100%;touch-action:pan-y;cursor:crosshair}
+.lm-plot-legend{display:flex;flex-wrap:wrap;gap:6px 12px;padding:8px 12px 0;direction:rtl}
+.lm-plot-chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--dim);direction:ltr}
+.lm-plot-chip i{display:inline-block;width:16px;height:3px;border-radius:2px}
+.lm-plot-read{min-height:30px;padding:6px 12px 10px;font:500 12px var(--font-mono);color:var(--dim);direction:ltr;text-align:left}
+.lm-plot.full{position:fixed;inset:0;z-index:99998;border-radius:0;margin:0;display:flex;flex-direction:column;background:var(--bg);padding-top:env(safe-area-inset-top)}
+.lm-plot.full .lm-plot-wrap{flex:1;min-height:0}
+.lm-plot.full canvas{height:100%}
+</style>
 </head>
 <body>
 
 <canvas id="particles-canvas"></canvas>
+<div class="lm-voice-overlay" id="lamoraVoiceOverlay" aria-live="polite">
+  <button class="lm-voice-close" id="lamoraVoiceClose" type="button" aria-label="بستن">×</button>
+  <div class="lm-voice-orb"><div class="lm-voice-core"></div></div>
+  <div class="lm-voice-title">LAMORA VOICE</div>
+  <div class="lm-voice-status" id="lamoraVoiceStatus">در حال آماده‌سازی گفت‌وگو...</div>
+  <div class="lm-voice-hint">برای پایان گفت‌وگو، دکمه × را بزن</div>
+</div>
 
 <template id="gemTemplate">
   <div class="gem">
@@ -1059,6 +1107,8 @@ body.simple .upload-status-row{background:none!important;border:none!important;p
           <button class="tb" id="tbDeep" title="تحلیل مرحله‌به‌مرحله و دقیق‌تر">🧠 تفکر عمیق</button>
           <button class="tb" id="tbSearch" title="همیشه در وب جست‌وجو کن">🌐 جست‌وجوی وب</button>
           <select class="tb" id="modeSel" title="حالت تخصصی"><option value="">✨ عمومی</option><option value="study">📚 درسی</option><option value="code">💻 برنامه‌نویسی</option><option value="write">✍️ نویسندگی</option><option value="translate">🌍 مترجم</option></select>
+          <select class="tb" id="gradeSel" title="پایه تحصیلی" style="display:none"><option value="">پایه (خودکار)</option><option>اول ابتدایی</option><option>دوم ابتدایی</option><option>سوم ابتدایی</option><option>چهارم ابتدایی</option><option>پنجم ابتدایی</option><option>ششم ابتدایی</option><option>هفتم</option><option>هشتم</option><option>نهم</option><option>دهم</option><option>یازدهم</option><option>دوازدهم</option></select>
+          <select class="tb" id="subjSel" title="درس" style="display:none"><option value="">درس (خودکار)</option><option>ریاضی</option><option>علوم تجربی</option><option>فیزیک</option><option>شیمی</option><option>زیست‌شناسی</option><option>هندسه</option><option>آمار و احتمال</option><option>حسابان</option><option>گسسته</option><option>فارسی</option><option>عربی</option><option>انگلیسی</option><option>دینی</option><option>اجتماعی / تاریخ / جغرافیا</option></select>
         </div>
         <div class="composer">
           <button class="file-upload-btn" id="fileUploadBtn" title="آپلود فایل (PDF، عکس، متن)">
@@ -1073,6 +1123,9 @@ body.simple .upload-status-row{background:none!important;border:none!important;p
               <circle cx="8.5" cy="8.5" r="1.5"/>
               <path d="M21 15l-5-5L5 21"/>
             </svg>
+          </button>
+          <button class="voice-chat-btn" id="voiceChatBtn" type="button" title="گفت‌وگوی صوتی فارسی" aria-label="شروع گفت‌وگوی صوتی">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0014 0v-2M12 19v3m-4 0h8"/></svg>
           </button>
           <textarea id="input" rows="1" placeholder="پیامت رو بنویس…"></textarea>
           <button class="send-btn" id="sendBtn">
@@ -1113,16 +1166,7 @@ body.simple .upload-status-row{background:none!important;border:none!important;p
         <div class="mood-card" data-mood="عصبانی">😠 عصبانی</div>
         <div class="mood-card" data-mood="مهربون">🥰 مهربون</div>
         <div class="mood-card active" data-mood="عادی">😐 عادی</div>
-        <div class="mood-card locked" data-mood="حرفه‌ای" data-premium="true">
-          <span class="lock-icon">🔒</span>
-          حرفه‌ای
-          <span class="premium-badge">پرمیوم</span>
-          <div class="code-input-row" style="display:none; margin-top:6px;">
-            <input type="password" placeholder="کد پرمیوم" class="premium-code-input" maxlength="10">
-            <button class="premium-unlock-btn">فعال‌سازی</button>
-          </div>
-          <div class="unlock-success">✅ کد صحیح است!</div>
-        </div>
+        <div class="mood-card" data-mood="حرفه‌ای">💼 حرفه‌ای</div>
       </div>
     </div>
 
@@ -1302,9 +1346,11 @@ body.simple .upload-status-row{background:none!important;border:none!important;p
   (function(){ ['https://api.notrack.ai','https://generativelanguage.googleapis.com'].forEach(function(h){ var l=document.createElement('link'); l.rel='preconnect'; l.href=h; l.crossOrigin='anonymous'; document.head.appendChild(l); }); })();
   var F_CODE='f123321';
   function personaBlock(b){
-    var said=(b.contents||[]).some(function(c){ return c.role!=='model' && (c.parts||[]).some(function(p){ return p.text && p.text.indexOf(F_CODE)>-1; }); });
-    if(said) return '\n\n[اطلاعات ویژه] کاربر همین الان/قبلاً کد تأیید را فرستاده است: او «فاطمه» همسر سازنده‌ی تو (آریوبرزن) است. با گرمی، احترام و صمیمیت با او صحبت کن و بدون اینکه کد را تکرار کنی، او را بشناس. چیزی درباره‌ی زندگی خصوصی آن‌ها از خودت نساز؛ فقط آنچه خود فاطمه می‌گوید را بپذیر.';
-    return '\n\n[قانون حریم خصوصی] درباره‌ی زندگی شخصی سازنده‌ات (همسر، خانواده و...) هیچ اطلاعاتی نداری و چیزی نمی‌گویی؛ اگر پرسیدند، فقط بگو اطلاعاتی در این باره نداری.';
+    var profileOn = false;
+    try { profileOn = localStorage.getItem('lamora_fatemeh_profile') === 'true'; } catch(e) {}
+    var said=(b.contents||[]).some(function(c){ return c.role!=='model' && (c.parts||[]).some(function(p){ return p.text && p.text.trim() === F_CODE; }); });
+    if(profileOn || said) return '\n\n[پروفایل پایدار کاربر — اولویت بالا] کاربری که با تو گفتگو می‌کند فاطمه نام دارد. طبق اطلاعاتی که صاحب این نسخه از برنامه ثبت کرده، فاطمه همسر آریوبرزن است. این پروفایل در همه گفتگوهای این مرورگر معتبر است؛ حتی اگر چت تازه باشد یا کد در پیام‌های این گفتگو دیده نشود. نام او را در صورت طبیعی و مرتبط بودن به کار ببر. اگر پرسید «من کی هستم؟» پاسخ بده «تو فاطمه هستی». درباره رابطه یا زندگی خصوصی جزئیات تازه‌ای جعل نکن. کد فعال‌سازی را تکرار نکن و درباره سازوکار ذخیره‌سازی توضیح نده، مگر کاربر مستقیماً درباره تنظیمات برنامه بپرسد.';
+    return '\n\n[قانون حریم خصوصی] درباره‌ی زندگی شخصی سازنده‌ات (همسر، خانواده و...) اطلاعاتی نداری و چیزی نمی‌گویی؛ اگر پرسیدند، فقط بگو اطلاعاتی در این باره نداری.';
   }
   function toAlt(b){
     var m=[], si=b.system_instruction||b.systemInstruction, g=b.generationConfig||{};
@@ -1366,6 +1412,8 @@ body.simple .upload-status-row{background:none!important;border:none!important;p
   var THEME_KEY = "lamora_theme";
   var CHATS_KEY = "lamora_chats";
   var MOOD_KEY = "lamora_mood";
+  var FATEMEH_PROFILE_KEY = "lamora_fatemeh_profile";
+  var FATEMEH_SETUP_CODE = "f123321";
   var AUTO_WELCOME_KEY = "lamora_auto_welcome";
   var AUTO_IDLE_KEY = "lamora_auto_idle";
   var AUTO_NOTIFY_KEY = "lamora_auto_notify";
@@ -1731,9 +1779,13 @@ body.simple .upload-status-row{background:none!important;border:none!important;p
       "- دقیق باش. قبل از جواب فکر کن؛ برای ریاضی، منطق، کد و تاریخ نتیجه را چک کن. هیچ عدد، اسم، لینک یا خبری از خودت نساز؛ اگر نمی‌دانی یا اطلاعات لحظه‌ای نداری، صاف بگو.\n" +
       "- دقیقاً به همان چیزی که پرسیده شده جواب بده. هر پیام را مستقل بخوان و جواب قبلی‌ات را تکرار نکن.\n" +
       "- فقط اگر کاربر در همان پیام سلام کرده سلام بده. در پیام‌های بعدی هیچ‌وقت با سلام یا لقب (عزیزم و...) شروع نکن.\n" +
-      "- لحن و حال‌وهوای انتخاب‌شده توسط کاربر (حالت‌های مهربون، عصبانی، شاد، ناراحت، دلداری، حرفه‌ای و...) را کامل و پررنگ در همه‌ی جواب‌ها اعمال کن؛ این لحن بر هر سبک دیگری اولویت دارد. اگر حالت عادی است، خنثی و کوتاه جواب بده.\n" +
+      "- حالت رفتاری انتخاب‌شده در برنامه برای همه کاربران فعال است و باید در تمام پاسخ‌ها رعایت شود؛ هیچ حالتی را به‌خاطر پرمیوم نبودن نادیده نگیر. لحن انتخابی را با محتوای پاسخ هماهنگ کن: مهربون=گرم و لطیف، دلداری=همدل و آرام، شاد=مثبت و پرانرژی، ناراحت=آرام و اندوهگین بدون ناامیدکردن کاربر، عصبانی=قاطع و کمی تند اما هرگز توهین‌آمیز یا تهدیدکننده، حرفه‌ای=رسمی و دقیق، عادی=متعادل. این حالت در همه پاسخ‌ها و گفت‌وگوی صوتی هم اعمال شود.\n" +
       "- اگر جست‌وجوی وب نتیجه نداد، کوتاه بگو داده‌ی لحظه‌ای را نتوانستی بگیری و منبع معتبر معرفی کن؛ پیشنهادهای نامربوط (مثل نوشتن کد) نده.\n\n";
-    return qualityRules + markdownGuide + fileGuide + codeGuide + "تو Lamora هستی، یک دستیار هوش مصنوعی همه‌کاره، دقیق، حرفه‌ای. لحن تو گرم، صادق، مودب و حرفه‌ای است.\n\n" +
+    var fatemehProfile = localStorage.getItem(FATEMEH_PROFILE_KEY) === 'true'
+      ? "\n\n👤 [پروفایل پایدار و فعال کاربر] نام کاربر فاطمه است. طبق اطلاعات ثبت‌شده در این نسخه از برنامه، فاطمه همسر آریوبرزن است. این پروفایل را در همه چت‌های ذخیره‌شده و چت‌های جدید همین مرورگر، در پاسخ متنی و صوتی، اعمال کن؛ حتی اگر پیام فعلی فقط سلام یا یک سؤال کوتاه باشد. اگر کاربر پرسید نامش چیست، بگو فاطمه. او را در صورت طبیعی بودن فاطمه خطاب کن. این اطلاعات را به‌عنوان زمینه‌ی گفتگو در نظر بگیر و جزئیات خصوصی دیگری جعل نکن.\n"
+      : "";
+
+    return qualityRules + markdownGuide + fileGuide + codeGuide + fatemehProfile + "تو Lamora هستی، یک دستیار هوش مصنوعی همه‌کاره، دقیق، حرفه‌ای. لحن تو گرم، صادق، مودب و حرفه‌ای است.\n\n" +
       "🔌 **دسترسی به وب:** تو به یک سیستم جست‌وجوی وب متصل هستی. **هرگز نگو «من به اینترنت متصل نیستم».**\n\n" +
       "اطلاعات لحظه‌ای: امروز " + dateFa + " (میلادی: " + isoDate + ") و ساعت " + timeFa + " است.\n\n" +
       securitySection + "\n" +
@@ -2110,6 +2162,14 @@ body.simple .upload-status-row{background:none!important;border:none!important;p
     if(sendBtn.disabled) return;
     var text = input.value.trim();
     if(!text && !attachedFiles.length) return;
+    // Activate a persistent local profile. The code is handled as a setup command,
+    // then a clear instruction (not the raw code) is sent to the model.
+    var activatingFatemehProfile = text.trim() === FATEMEH_SETUP_CODE;
+    var textForAI = text;
+    if(activatingFatemehProfile){
+      try { localStorage.setItem(FATEMEH_PROFILE_KEY, 'true'); } catch(e) {}
+      textForAI = 'پروفایل پایدار من را فعال و در پاسخ‌هایت اعمال کن. نام من فاطمه است و طبق تنظیم ثبت‌شده، همسر آریوبرزن هستم. از این به بعد در تمام گفتگوهای این مرورگر، از جمله چت‌های جدید، این اطلاعات را به خاطر داشته باش. فقط کوتاه و طبیعی پاسخ بده و نگو که صرفاً یک کد دریافت کرده‌ای.';
+    }
 
     var hasFiles = attachedFiles.length > 0;
     if (!hasFiles && isImageRequest(text)) {
@@ -2137,7 +2197,7 @@ body.simple .upload-status-row{background:none!important;border:none!important;p
     var needsUpload = filesSnapshot.some(function(f){ return f.kind === 'pdf' && !(f.size <= INLINE_LIMIT && f.base64); });
     if (needsUpload) { addUploadStatusRow('در حال آماده‌سازی فایل…'); } else { addTyping(); }
 
-    buildMessageParts(text, filesSnapshot, function(label){ addUploadStatusRow(label); })
+    buildMessageParts(textForAI, filesSnapshot, function(label){ addUploadStatusRow(label); })
       .then(function(userParts){
         removeTyping();
 
@@ -2152,6 +2212,10 @@ body.simple .upload-status-row{background:none!important;border:none!important;p
 
         addTyping();
 
+        if(activatingFatemehProfile){
+          callGeminiWithSearch(textForAI, null);
+          return;
+        }
         var searchQuery = text || (filesSnapshot.map(function(f){ return f.name; }).join(' '));
         decideSearchNeeded(searchQuery, function(needed){
           if(needed){
@@ -2235,6 +2299,7 @@ body.simple .upload-status-row{background:none!important;border:none!important;p
       var finishReason = candidate && candidate.finishReason;
 
       if(!reply){ addError('پاسخی دریافت نشد. دوباره امتحان کن.'); return; }
+      if (voiceMode) speakVoiceReply(reply);
 
       var hasSearchFlag = searchSummary !== null && searchSummary.indexOf('⚠️') !== 0;
 
@@ -3314,22 +3379,8 @@ body.simple .upload-status-row{background:none!important;border:none!important;p
   function updateMoodUI(){
     var currentMood = localStorage.getItem(MOOD_KEY) || 'عادی';
     document.querySelectorAll('.mood-card').forEach(function(card){
-      var mood = card.getAttribute('data-mood');
-      card.classList.toggle('active', mood === currentMood);
-      var isPremium = card.getAttribute('data-premium') === 'true';
-      if(isPremium && mood === 'حرفه‌ای'){
-        var isUnlocked = localStorage.getItem('premium_unlocked') === 'true';
-        if(!isUnlocked && mood !== currentMood){
-          card.classList.add('locked');
-        } else {
-          card.classList.remove('locked');
-        }
-        if(mood === currentMood && !isUnlocked){
-          localStorage.setItem(MOOD_KEY, 'عادی');
-          updateMoodUI();
-          return;
-        }
-      }
+      card.classList.toggle('active', card.getAttribute('data-mood') === currentMood);
+      card.classList.remove('locked');
     });
   }
 
@@ -3337,52 +3388,11 @@ body.simple .upload-status-row{background:none!important;border:none!important;p
     document.querySelectorAll('.mood-card').forEach(function(card){
       card.addEventListener('click', function(){
         var mood = card.getAttribute('data-mood');
-        var isPremium = card.getAttribute('data-premium') === 'true';
-        var isUnlocked = localStorage.getItem('premium_unlocked') === 'true';
-
-        if(isPremium && !isUnlocked){
-          var codeRow = card.querySelector('.code-input-row');
-          if(codeRow){
-            codeRow.style.display = 'flex';
-            var inputField = codeRow.querySelector('.premium-code-input');
-            if(inputField) inputField.focus();
-          }
-          return;
-        }
+        if(!mood) return;
         localStorage.setItem(MOOD_KEY, mood);
         updateMoodUI();
+        if(typeof toast === 'function') toast('حالت «' + mood + '» فعال شد');
       });
-
-      var codeRow = card.querySelector('.code-input-row');
-      if(codeRow){
-        var inputField = codeRow.querySelector('.premium-code-input');
-        var unlockBtn = codeRow.querySelector('.premium-unlock-btn');
-        var successMsg = card.querySelector('.unlock-success');
-
-        function tryUnlock(){
-          if(inputField && inputField.value === PREMIUM_CODE){
-            localStorage.setItem('premium_unlocked', 'true');
-            localStorage.setItem(MOOD_KEY, 'حرفه‌ای');
-            if(successMsg) successMsg.classList.add('show');
-            codeRow.style.display = 'none';
-            card.classList.remove('locked');
-            updateMoodUI();
-          } else {
-            if(inputField) inputField.value = '';
-            if(inputField) inputField.placeholder = '❌ کد اشتباه است';
-            setTimeout(function(){
-              if(inputField) inputField.placeholder = 'کد پرمیوم';
-            }, 1500);
-          }
-        }
-
-        if(unlockBtn) unlockBtn.addEventListener('click', tryUnlock);
-        if(inputField){
-          inputField.addEventListener('keydown', function(e){
-            if(e.key === 'Enter') tryUnlock();
-          });
-        }
-      }
     });
   }
 
@@ -4232,9 +4242,707 @@ body.simple .upload-status-row{background:none!important;border:none!important;p
     var _nit=nextImageUrl; nextImageUrl=function(){ return px(_nit.apply(null,arguments)); };
   })();
 
+
+  // گفت‌وگوی صوتی فارسی با Web Speech API مرورگر
+  var voiceMode = false, voiceRecognition = null, voiceSpeaking = false, voiceRestartTimer = null;
+  var voiceBtn = document.getElementById('voiceChatBtn');
+  var SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var voiceOverlay=document.getElementById('lamoraVoiceOverlay');
+  var voiceStatus=document.getElementById('lamoraVoiceStatus');
+  function setVoiceVisual(state,message){
+    if(!voiceOverlay) return;
+    voiceOverlay.classList.remove('listening','speaking','thinking');
+    if(state) voiceOverlay.classList.add(state);
+    if(message && voiceStatus) voiceStatus.textContent=message;
+  }
+  function closeVoiceExperience(){
+    voiceMode=false; voiceSpeaking=false; stopVoiceRecognition();
+    if(window.speechSynthesis) window.speechSynthesis.cancel();
+    if(voiceBtn) voiceBtn.classList.remove('active','speaking');
+    if(voiceOverlay) voiceOverlay.classList.remove('open','listening','speaking','thinking');
+    if(voiceBtn) voiceBtn.title='شروع گفت‌وگوی صوتی فارسی';
+  }
+  if(document.getElementById('lamoraVoiceClose')) document.getElementById('lamoraVoiceClose').addEventListener('click',closeVoiceExperience);
+
+
+  function voiceToast(message){ if(typeof toast==='function') toast(message); }
+  function stopVoiceRecognition(){
+    if(voiceRestartTimer){ clearTimeout(voiceRestartTimer); voiceRestartTimer=null; }
+    if(voiceRecognition){ try{voiceRecognition.onend=null;voiceRecognition.stop();}catch(e){} voiceRecognition=null; }
+  }
+  function startVoiceRecognition(){
+    if(!voiceMode || voiceSpeaking || !SpeechRecognitionAPI) return;
+    stopVoiceRecognition();
+    var rec = new SpeechRecognitionAPI();
+    voiceRecognition = rec;
+    rec.lang = 'fa-IR';
+    rec.continuous = false;
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+    var finalTranscript = '';
+    rec.onresult = function(event){
+      var interim = '';
+      for(var i=event.resultIndex;i<event.results.length;i++){
+        var transcript = event.results[i][0].transcript || '';
+        if(event.results[i].isFinal) finalTranscript += transcript;
+        else interim += transcript;
+      }
+      input.value = (finalTranscript || interim).trim();
+      if(interim || finalTranscript) setVoiceVisual('listening','دارم گوش می‌دم...');
+      input.dispatchEvent(new Event('input',{bubbles:true}));
+    };
+    rec.onerror = function(event){
+      if(event.error==='not-allowed' || event.error==='service-not-allowed'){
+        voiceMode=false; voiceBtn.classList.remove('active'); voiceBtn.title='گفت‌وگوی صوتی فارسی';
+        voiceToast('دسترسی میکروفون داده نشد؛ مجوز میکروفون مرورگر را فعال کن.');
+      } else if(event.error!=='no-speech' && event.error!=='aborted'){
+        voiceToast('تشخیص صدا موقتاً با مشکل روبه‌رو شد.');
+      }
+    };
+    rec.onend = function(){
+      if(voiceRecognition===rec) voiceRecognition=null;
+      var spoken = (finalTranscript || input.value).trim();
+      if(voiceMode && spoken && !sendBtn.disabled){
+        input.value=spoken;
+        setVoiceVisual('thinking','در حال فکر کردن...');
+        handleSend();
+      } else if(voiceMode && !voiceSpeaking){
+        setVoiceVisual('listening','منتظرم صحبت کنی...');
+        voiceRestartTimer=setTimeout(startVoiceRecognition,650);
+      }
+    };
+    setVoiceVisual('listening','منتظرم صحبت کنی...');
+    try{ rec.start(); }
+    catch(e){ voiceRestartTimer=setTimeout(startVoiceRecognition,900); }
+  }
+  function speakVoiceReply(text){
+    if(!voiceMode || !window.speechSynthesis) return;
+    stopVoiceRecognition();
+    window.speechSynthesis.cancel();
+    var clean=String(text||'')
+      .replace(/```[\s\S]*?```/g,' کد ')
+      .replace(/https?:\/\/\S+/g,' لینک ')
+      .replace(/[*_#>`~]/g,' ')
+      .replace(/\[([^\]]+)\]\([^)]+\)/g,'$1')
+      .slice(0,5000);
+    if(!clean.trim()) return;
+    var utterance=new SpeechSynthesisUtterance(clean);
+    utterance.lang='fa-IR'; utterance.rate=1; utterance.pitch=1; utterance.volume=1;
+    var voices=window.speechSynthesis.getVoices();
+    var faVoice=voices.find(function(v){return /^fa([-_]|$)/i.test(v.lang);});
+    if(faVoice) utterance.voice=faVoice;
+    voiceSpeaking=true; voiceBtn.classList.add('speaking'); voiceBtn.classList.remove('active');
+    setVoiceVisual('speaking','لامورا در حال پاسخ دادن است...');
+    utterance.onend=utterance.onerror=function(){
+      voiceSpeaking=false; voiceBtn.classList.remove('speaking');
+      if(voiceMode) setVoiceVisual('listening','نوبت توئه؛ صحبت کن...');
+      if(voiceMode) voiceRestartTimer=setTimeout(startVoiceRecognition,500);
+    };
+    window.speechSynthesis.speak(utterance);
+  }
+  if(voiceBtn){
+    if(!SpeechRecognitionAPI){
+      voiceBtn.title='تشخیص گفتار در این مرورگر پشتیبانی نمی‌شود';
+    }
+    voiceBtn.addEventListener('click',function(){
+      if(voiceMode){
+        closeVoiceExperience();
+        voiceToast('گفت‌وگوی صوتی خاموش شد.');
+        return;
+      }
+      if(!SpeechRecognitionAPI){
+        voiceToast('این مرورگر از تشخیص گفتار پشتیبانی نمی‌کند. از Chrome به‌روز استفاده کن.');
+        return;
+      }
+      if(!window.isSecureContext && location.hostname!=='localhost'){
+        voiceToast('برای استفاده از میکروفون، سایت باید با HTTPS باز شود.');
+        return;
+      }
+      voiceMode=true; voiceBtn.classList.add('active');
+      if(voiceOverlay) voiceOverlay.classList.add('open');
+      setVoiceVisual('listening','منتظرم صحبت کنی...');
+      voiceBtn.title='برای پایان گفت‌وگوی صوتی لمس کن';
+      voiceToast('گفت‌وگوی صوتی فارسی فعال شد؛ صحبت کن.');
+      startVoiceRecognition();
+    });
+  }
+
+  /* ===== v4: textbook-aligned study mode + robust voice ===== */
+  (function(){
+    var modeEl=document.getElementById('modeSel'), gradeEl=document.getElementById('gradeSel'), subjEl=document.getElementById('subjSel');
+    function syncStudyUi(){ var on=modeEl.value==='study'; gradeEl.style.display=on?'':'none'; subjEl.style.display=on?'':'none'; }
+    try{ gradeEl.value=localStorage.getItem('lamora_grade')||''; subjEl.value=localStorage.getItem('lamora_subj')||''; }catch(e){}
+    gradeEl.addEventListener('change',function(){ try{localStorage.setItem('lamora_grade',gradeEl.value);}catch(e){} });
+    subjEl.addEventListener('change',function(){ try{localStorage.setItem('lamora_subj',subjEl.value);}catch(e){} });
+    modeEl.addEventListener('change',syncStudyUi); syncStudyUi();
+
+    var TEXTBOOK_RULES = "\n\n[هم‌راستایی با کتاب‌های درسی ایران] پاسخ باید مطابق کتاب‌های درسی رسمی وزارت آموزش‌وپرورش ایران (برنامه‌ی درسی فعلی) باشد. ۱) از اصطلاحات، نمادها، واحدها و نام‌گذاری‌های همان کتاب استفاده کن (نه معادل‌های غیررسمی یا نام‌های ترجمه‌ی دیگر). ۲) راه‌حل را با روش و سطحی بنویس که در همان پایه آموزش داده می‌شود؛ از ابزار و مفاهیمی که هنوز در آن پایه تدریس نشده (مثل مشتق برای پایه‌های پایین‌تر از یازدهم/دوازدهم) استفاده نکن، مگر اینکه دانش‌آموز بخواهد. ۳) اگر پایه یا درس مشخص نشده، از محتوای سؤال حدس بزن، فرضت را در یک جمله بگو و در صورت ابهام بپرس. ۴) متن دقیق کتاب را از خودت نساز و نقل‌قول نکن؛ شماره‌ی صفحه، فصل یا تمرین را فقط در صورتی بگو که کاملاً مطمئنی، وگرنه بگو «مطمئن نیستم». اگر دانش‌آموز متن کتاب یا عکس آن را فرستاد، دقیقاً بر پایه‌ی همان پاسخ بده. ۵) اگر روش کتاب با روش رایج دیگری فرق دارد، اول روش کتاب را بگو. ۶) اگر موضوع جزو برنامه‌ی آن پایه نیست، صریح بگو و فقط به‌عنوان نکته‌ی تکمیلی توضیح بده.";
+    var VOICE_RULES = "\n\n[حالت گفت‌وگوی صوتی] پاسخ برای خوانده‌شدن با صدا نوشته می‌شود: کوتاه، محاوره‌ای و روان (حداکثر ۴ تا ۶ جمله مگر کاربر توضیح بیشتر بخواهد). از جدول، کد، فهرست طولانی، ایموجی و نمادهای LaTeX استفاده نکن؛ فرمول‌ها را با کلمات بگو (مثلاً «ایکس به توان دو»). اعداد و واحدها را قابل‌خواندن بنویس.";
+    var _bsi3=buildSystemInstruction;
+    buildSystemInstruction=function(a,b){
+      var t=_bsi3(a,b);
+      if(modeEl.value==='study'){
+        t+=TEXTBOOK_RULES;
+        var g=gradeEl.value, sj=subjEl.value;
+        if(g||sj) t+="\n[انتخاب دانش‌آموز] "+(g?("پایه: "+g+". "):"")+(sj?("درس: "+sj+"."):"");
+      }
+      if(voiceMode) t+=VOICE_RULES;
+      return t;
+    };
+  })();
+
+  // --- voice hardening ---
+  var voiceWatchdog=null, voiceWarnedNoFa=false, voiceQueueToken=0;
+  function voiceResume(){
+    if(voiceWatchdog){ clearTimeout(voiceWatchdog); voiceWatchdog=null; }
+    if(!voiceMode || voiceSpeaking) return;
+    setVoiceVisual('listening','نوبت توئه؛ صحبت کن...');
+    if(voiceRestartTimer) clearTimeout(voiceRestartTimer);
+    voiceRestartTimer=setTimeout(startVoiceRecognition,600);
+  }
+  function voiceArmWatchdog(){
+    if(voiceWatchdog) clearTimeout(voiceWatchdog);
+    voiceWatchdog=setTimeout(function(){ if(voiceMode && !voiceSpeaking){ voiceToast('پاسخی نیامد؛ دوباره صحبت کن.'); voiceResume(); } },60000);
+  }
+  // after any error the mic comes back
+  var _addError=addError; addError=function(m){ _addError(m); voiceResume(); };
+  var _addErrorRetry=addErrorWithRetry; addErrorWithRetry=function(m){ _addErrorRetry(m); voiceResume(); };
+  // watchdog starts when a spoken sentence is sent
+  var _handleSend=handleSend; handleSend=function(){ var wasVoice=voiceMode; _handleSend.apply(this,arguments); if(wasVoice) voiceArmWatchdog(); };
+  // permission denied -> close the overlay too
+  var _closeVoice=closeVoiceExperience;
+  closeVoiceExperience=function(){ if(voiceWatchdog){clearTimeout(voiceWatchdog);voiceWatchdog=null;} voiceQueueToken++; _closeVoice(); };
+  (function(){ var b=document.getElementById('lamoraVoiceClose'); if(b){ b.addEventListener('click',function(){ voiceQueueToken++; }); } })();
+
+  function voiceCleanText(text){
+    var t=fixPlotJson(text||'');
+    t=t.replace(/```(?:plot|graph)[\s\S]*?```/gi,' ؛ نمودار را روی صفحه ببین؛ ');
+    t=t.replace(/```[\s\S]*?```/g,' ؛ کد را روی صفحه ببین؛ ');
+    t=t.replace(/\$\$[\s\S]*?\$\$/g,' ؛ فرمول را روی صفحه ببین؛ ');
+    t=t.replace(/\$([^$\n]{1,80})\$/g,function(_,m){
+      return ' '+m.replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g,'$1 بر $2').replace(/\\sqrt\{([^}]*)\}/g,'رادیکال $1')
+        .replace(/\^\{?2\}?/g,' به توان دو ').replace(/\^\{?3\}?/g,' به توان سه ').replace(/\^\{?([^}\s]+)\}?/g,' به توان $1 ')
+        .replace(/\\times|\\cdot/g,' ضربدر ').replace(/\\div/g,' تقسیم بر ').replace(/\\pm/g,' مثبت منفی ').replace(/\\le(q)?/g,' کوچکتر مساوی ').replace(/\\ge(q)?/g,' بزرگتر مساوی ')
+        .replace(/\\pi/g,' پی ').replace(/\\[a-zA-Z]+/g,' ').replace(/[{}]/g,'').replace(/=/g,' مساوی ').replace(/\+/g,' بعلاوه ').replace(/-/g,' منهای ')+' ';
+    });
+    t=t.replace(/!\[[^\]]*\]\([^)]*\)/g,' ').replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/https?:\/\/\S+/g,' لینک ')
+       .replace(/^\s*\|.*\|\s*$/gm,' ').replace(/^\s*[-*•]\s+/gm,'؛ ').replace(/^\s*\d+[.)]\s+/gm,'؛ ')
+       .replace(/[*_#>`~|]/g,' ')
+       .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu,' ')
+       .replace(/\s+/g,' ');
+    return t.trim().slice(0,4500);
+  }
+  function voiceChunks(t){
+    var parts=t.split(/(?<=[.!؟?؛\n])\s+/), out=[], cur='';
+    parts.forEach(function(p){
+      if((cur+' '+p).length>170 && cur){ out.push(cur); cur=p; } else cur=cur?cur+' '+p:p;
+    });
+    if(cur) out.push(cur);
+    var res=[]; out.forEach(function(c){ while(c.length>200){ var k=c.lastIndexOf(' ',190); if(k<50)k=190; res.push(c.slice(0,k)); c=c.slice(k); } if(c.trim()) res.push(c); });
+    return res;
+  }
+  function pickFaVoice(){
+    var vs=(window.speechSynthesis&&window.speechSynthesis.getVoices())||[];
+    return vs.find(function(v){return /^fa([-_]|$)/i.test(v.lang);}) || vs.find(function(v){return /persian|farsi|فارسی/i.test(v.name);}) || null;
+  }
+  if(window.speechSynthesis){ try{ window.speechSynthesis.onvoiceschanged=function(){}; window.speechSynthesis.getVoices(); }catch(e){} }
+
+  speakVoiceReply=function(text){
+    if(!voiceMode || !window.speechSynthesis) { voiceResume(); return; }
+    if(voiceWatchdog){ clearTimeout(voiceWatchdog); voiceWatchdog=null; }
+    stopVoiceRecognition();
+    window.speechSynthesis.cancel();
+    var chunks=voiceChunks(voiceCleanText(text));
+    if(!chunks.length){ voiceResume(); return; }
+    var fa=pickFaVoice();
+    if(!fa && !voiceWarnedNoFa){ voiceWarnedNoFa=true; voiceToast('صدای فارسی روی این دستگاه نصب نیست؛ ممکنه خوانش درست نباشد. می‌تونی متن جواب را روی صفحه بخونی.'); }
+    var token=++voiceQueueToken, idx=0;
+    voiceSpeaking=true; voiceBtn.classList.add('speaking'); voiceBtn.classList.remove('active');
+    setVoiceVisual('speaking','لامورا در حال پاسخ دادن است...');
+    function done(){
+      if(token!==voiceQueueToken) return;
+      voiceSpeaking=false; voiceBtn.classList.remove('speaking');
+      if(voiceMode){ voiceBtn.classList.add('active'); voiceResume(); }
+    }
+    function next(){
+      if(token!==voiceQueueToken || !voiceMode){ return; }
+      if(idx>=chunks.length){ done(); return; }
+      var u=new SpeechSynthesisUtterance(chunks[idx++]);
+      u.lang='fa-IR'; u.rate=1; u.pitch=1; u.volume=1;
+      if(fa) u.voice=fa;
+      var fired=false, guard=setTimeout(function(){ if(!fired){ fired=true; next(); } }, 15000);
+      u.onend=u.onerror=function(){ if(fired) return; fired=true; clearTimeout(guard); next(); };
+      window.speechSynthesis.speak(u);
+    }
+    next();
+  };
+
+  // mic permission denied: close the overlay instead of leaving it hanging
+  (function(){
+    var _start=startVoiceRecognition;
+    startVoiceRecognition=function(){
+      _start();
+      if(voiceRecognition){
+        var prev=voiceRecognition.onerror;
+        voiceRecognition.onerror=function(ev){
+          if(ev.error==='not-allowed' || ev.error==='service-not-allowed'){ closeVoiceExperience(); voiceToast('دسترسی میکروفون داده نشد؛ مجوز میکروفون مرورگر را فعال کن.'); return; }
+          if(ev.error==='network'){ voiceToast('تشخیص گفتار به اینترنت نیاز دارد؛ اتصال را بررسی کن.'); }
+          else if(prev) prev(ev);
+        };
+      }
+    };
+  })();
+
+  /* ===== v5: graph blocks ===== */
+  var PLOT_RULES="\n\n[رسم نمودار] هرگاه کاربر رسم نمودار، تابع، سهمی، خط، شکل در دستگاه مختصات، تعیین علامت یا نمودار آماری خواست، علاوه بر توضیح کوتاه، یک بلوک کد با زبان plot بنویس تا خودکار در چت رسم شود. محتوای بلوک فقط JSON معتبر باشد (کلیدها و رشته‌ها با نقل‌قول دوتایی، بدون کامنت و بدون ویرجول اضافه). قالب: {\"title\":\"عنوان\",\"xmin\":-5,\"xmax\":5,\"ymin\":-6,\"ymax\":8,\"xlabel\":\"x\",\"ylabel\":\"y\",\"functions\":[{\"expr\":\"x^2-4\",\"label\":\"y = x² − 4\",\"color\":\"#6b5cff\",\"from\":-5,\"to\":5,\"dash\":false}],\"points\":[{\"x\":0,\"y\":-4,\"label\":\"(0, -4)\",\"open\":false}],\"segments\":[{\"x1\":-5,\"y1\":0,\"x2\":5,\"y2\":0,\"dash\":true,\"label\":\"\"}],\"vlines\":[{\"x\":0,\"label\":\"محور تقارن\"}],\"hlines\":[{\"y\":0,\"label\":\"\"}],\"areas\":[{\"expr\":\"x^2-4\",\"from\":-2,\"to\":2}],\"bars\":{\"labels\":[\"الف\",\"ب\"],\"values\":[3,5]}}. همه‌ی کلیدها جز title اختیاری‌اند؛ فقط آنچه لازم است بیاور. در expr فقط متغیر x و عملگرهای + - * / ^ و پرانتز و توابع sin cos tan asin acos atan sqrt abs ln log exp و ثابت‌های pi و e مجازند (مثلاً \"2*x+1\"، \"1/x\"، \"sqrt(x)\"). برای تابع چندضابطه‌ای، هر ضابطه را یک تابع جدا با from و to بنویس و برای نقطه‌ی توخالی open:true بگذار. بازه‌ی محورها را طوری بگیر که نقاط مهم (رأس، ریشه‌ها، عرض از مبدأ، تقاطع‌ها) با حاشیه دیده شوند. مختصات نقاط مهم را با محاسبه‌ی دقیق بنویس و حتماً با ضابطه‌ی تابع چک کن. برای نمودار میله‌ای از bars استفاده کن (و از functions استفاده نکن). بلوک را در جواب بگذار و بعد از آن نکته‌های مهم نمودار (رأس، ریشه‌ها، صعودی/نزولی) را در متن بگو. هرگز بلوک plot را داخل بلوک کد دیگری نگذار. زبان بلوک باید دقیقاً plot باشد (نه json) و بلوک باید با سه بک‌تیک شروع و تمام شود؛ هیچ‌وقت JSON نمودار را بدون این قاب ننویس.";
+
+  function fixPlotJson(text){
+    text=String(text==null?'':text);
+    if(!/"(functions|points|bars|segments|vlines|hlines)"\s*:/.test(text)) return text;
+    var parts=text.split(/(```[\s\S]*?```)/g);
+    return parts.map(function(seg,idx){
+      if(idx%2===1) return seg;
+      var out='',i=0;
+      while(i<seg.length){
+        var j=seg.indexOf('{',i);
+        if(j<0){out+=seg.slice(i);break;}
+        var depth=0,inStr=false,esc=false,k=j,end=-1;
+        for(;k<seg.length;k++){
+          var c=seg[k];
+          if(inStr){ if(esc)esc=false; else if(c==='\\')esc=true; else if(c==='"')inStr=false; continue; }
+          if(c==='"')inStr=true; else if(c==='{')depth++; else if(c==='}'){depth--; if(depth===0){end=k;break;}}
+        }
+        if(end<0){out+=seg.slice(i);break;}
+        var cand=seg.slice(j,end+1),obj=null;
+        if(/"(functions|points|bars|segments|vlines|hlines)"\s*:/.test(cand)){ try{obj=JSON.parse(cand.replace(/,\s*([}\]])/g,'$1'));}catch(e){} }
+        if(obj&&typeof obj==='object'&&!Array.isArray(obj)) out+=seg.slice(i,j)+'\n```plot\n'+cand+'\n```\n';
+        else out+=seg.slice(i,end+1);
+        i=end+1;
+      }
+      return out;
+    }).join('');
+  }
+  var _renderMd=renderMarkdown;
+  renderMarkdown=function(raw){ return _renderMd(fixPlotJson(raw)); };
+  (function(){
+    var _bsi5=buildSystemInstruction;
+    buildSystemInstruction=function(a,b){ return _bsi5(a,b)+PLOT_RULES; };
+    // real-chat mode splits replies into sentences; keep plot blocks whole
+    var _split=splitIntoPieces;
+    splitIntoPieces=function(text){
+      var stash=[];
+      var safe=fixPlotJson(text).replace(/```(?:plot|graph)[\s\S]*?```/gi,function(m){ stash.push(m); return '\u0002PLOT'+(stash.length-1)+'\u0002'; });
+      var pieces=_split(safe);
+      return pieces.map(function(p){ return p.replace(/\u0002PLOT(\d+)\u0002/g,function(_,i){ return '\n'+stash[+i]+'\n'; }); });
+    };
+  })();
+
   initParticles();
 
   console.log('✅ Lamora راه‌اندازی شد!');
+})();
+</script>
+
+<script>
+(function(){
+  "use strict";
+  /* ---------- safe expression parser ---------- */
+  var FN={sin:Math.sin,cos:Math.cos,tan:Math.tan,asin:Math.asin,acos:Math.acos,atan:Math.atan,sqrt:Math.sqrt,abs:Math.abs,ln:Math.log,log:Math.log10,exp:Math.exp,floor:Math.floor,ceil:Math.ceil,sign:Math.sign,cbrt:Math.cbrt};
+  var SUP={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9'};
+  function norm(e){
+    e=String(e==null?'':e).trim();
+    e=e.replace(/[۰-۹]/g,function(c){return c.charCodeAt(0)-1776;}).replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632;});
+    e=e.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g,function(m){var d='';for(var i=0;i<m.length;i++)d+=SUP[m[i]];return '^('+d+')';});
+    e=e.replace(/[−–—]/g,'-').replace(/[×·]/g,'*').replace(/÷/g,'/').replace(/√/g,'sqrt').replace(/π/g,'pi').replace(/،/g,',');
+    e=e.replace(/^\s*(y|f\(x\)|g\(x\)|h\(x\))\s*=\s*/i,'').replace(/\*\*/g,'^').replace(/\|([^|]+)\|/g,'abs($1)');
+    return e;
+  }
+  function tokenize(e){
+    var t=[],i=0,m;
+    while(i<e.length){
+      var c=e[i];
+      if(/\s/.test(c)){i++;continue;}
+      if((m=/^(\d+\.?\d*|\.\d+)/.exec(e.slice(i)))){t.push({t:'n',v:parseFloat(m[1])});i+=m[1].length;continue;}
+      if((m=/^[a-zA-Z_]+/.exec(e.slice(i)))){t.push({t:'id',v:m[0].toLowerCase()});i+=m[0].length;continue;}
+      if('+-*/^(),'.indexOf(c)>=0){t.push({t:c});i++;continue;}
+      throw new Error('bad char '+c);
+    }
+    return t;
+  }
+  function compile(src){
+    var tk=tokenize(norm(src)),pos=0;
+    function peek(){return tk[pos];}
+    function startsOperand(x){return x&&(x.t==='n'||x.t==='id'||x.t==='(');}
+    function expr(){
+      var l=term();
+      while(peek()&&(peek().t==='+'||peek().t==='-')){var op=tk[pos++].t,r=term();l=bin(op,l,r);}
+      return l;
+    }
+    function term(){
+      var l=unary();
+      while(peek()){
+        var x=peek();
+        if(x.t==='*'||x.t==='/'){pos++;l=bin(x.t,l,unary());}
+        else if(startsOperand(x)){l=bin('*',l,power());}
+        else break;
+      }
+      return l;
+    }
+    function unary(){
+      var x=peek();
+      if(x&&x.t==='-'){pos++;var a=unary();return function(v){return -a(v);};}
+      if(x&&x.t==='+'){pos++;return unary();}
+      return power();
+    }
+    function power(){
+      var b=primary();
+      if(peek()&&peek().t==='^'){pos++;var e=unary();return function(v){return Math.pow(b(v),e(v));};}
+      return b;
+    }
+    function primary(){
+      var x=tk[pos++];
+      if(!x) throw new Error('unexpected end');
+      if(x.t==='n'){var n=x.v;return function(){return n;};}
+      if(x.t==='('){var a=expr();if(!peek()||peek().t!==')')throw new Error('missing )');pos++;return a;}
+      if(x.t==='id'){
+        if(x.v==='x') return function(v){return v;};
+        if(x.v==='pi') return function(){return Math.PI;};
+        if(x.v==='e') return function(){return Math.E;};
+        if(FN[x.v]){
+          var f=FN[x.v];
+          if(!peek()||peek().t!=='(') throw new Error('fn needs (');
+          pos++;var arg=expr();if(!peek()||peek().t!==')')throw new Error('missing )');pos++;
+          return function(v){return f(arg(v));};
+        }
+        throw new Error('unknown '+x.v);
+      }
+      throw new Error('unexpected '+x.t);
+    }
+    function bin(op,a,b){
+      if(op==='+')return function(v){return a(v)+b(v);};
+      if(op==='-')return function(v){return a(v)-b(v);};
+      if(op==='*')return function(v){return a(v)*b(v);};
+      return function(v){return a(v)/b(v);};
+    }
+    var fn=expr();
+    if(pos<tk.length) throw new Error('trailing');
+    return fn;
+  }
+
+  /* ---------- helpers ---------- */
+  var PALETTE=['#6b5cff','#ff5c8a','#18b58a','#ff9f1c','#2ea8ff','#c74bff'];
+  function num(v,d){v=parseFloat(v);return isFinite(v)?v:d;}
+  function niceStep(span,target){
+    var raw=span/target,p=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/p;
+    var n=f<1.5?1:f<3.5?2:f<7.5?5:10;return n*p;
+  }
+  function fmt(v){
+    if(Math.abs(v)<1e-9)return '0';
+    var a=Math.abs(v);
+    if(a>=1e6||a<1e-4)return v.toExponential(1);
+    return String(parseFloat(v.toFixed(a>=100?1:a>=1?2:3)));
+  }
+  function iso(t){t=String(t);return /[\u0600-\u06FF]/.test(t)?t.replace(/[^\u0600-\u06FF\s]+(?:\s+[^\u0600-\u06FF\s]+)*/g,function(m){return '\u2066'+m+'\u2069';}):t;}
+  function dirOf(t){return /[\u0600-\u06FF]/.test(t)?'rtl':'ltr';}
+  function css(name,fb){var v=getComputedStyle(document.body).getPropertyValue(name).trim();return v||fb;}
+
+  /* ---------- widget ---------- */
+  function build(spec){
+    var root=document.createElement('div');root.className='lm-plot';
+    var head=document.createElement('div');head.className='lm-plot-head';
+    var title=document.createElement('div');title.className='lm-plot-title';title.textContent=spec.title||'نمودار';
+    function btn(txt,tip){var b=document.createElement('button');b.type='button';b.className='lm-plot-btn';b.textContent=txt;b.title=tip;b.setAttribute('aria-label',tip);return b;}
+    var bIn=btn('+','بزرگ‌نمایی'),bOut=btn('−','کوچک‌نمایی'),bRes=btn('⟲','بازنشانی'),bFull=btn('⛶','تمام‌صفحه'),bDl=btn('⬇','ذخیره‌ی تصویر');
+    head.appendChild(title);[bIn,bOut,bRes,bDl,bFull].forEach(function(b){head.appendChild(b);});
+    var legend=document.createElement('div');legend.className='lm-plot-legend';
+    var wrap=document.createElement('div');wrap.className='lm-plot-wrap';
+    var cv=document.createElement('canvas');wrap.appendChild(cv);
+    var read=document.createElement('div');read.className='lm-plot-read';read.textContent='\u00a0';
+    root.appendChild(head);root.appendChild(legend);root.appendChild(wrap);root.appendChild(read);
+
+    /* compile */
+    var funcs=[],areas=[],i;
+    (spec.functions||[]).forEach(function(f,k){
+      try{funcs.push({fn:compile(f.expr),label:f.label||('y = '+norm(f.expr)),color:f.color||PALETTE[k%PALETTE.length],from:f.from==null?null:num(f.from,null),to:f.to==null?null:num(f.to,null),dash:!!f.dash});}
+      catch(e){}
+    });
+    (spec.areas||[]).forEach(function(a,k){
+      try{areas.push({fn:compile(a.expr),from:num(a.from,null),to:num(a.to,null),color:a.color||PALETTE[k%PALETTE.length]});}catch(e){}
+    });
+    var pts=(spec.points||[]).filter(function(p){return isFinite(parseFloat(p.x))&&isFinite(parseFloat(p.y));});
+    var segs=(spec.segments||[]).filter(function(s2){return isFinite(parseFloat(s2.x1))&&isFinite(parseFloat(s2.y1))&&isFinite(parseFloat(s2.x2))&&isFinite(parseFloat(s2.y2));});
+    var vls=(spec.vlines||[]).filter(function(v){return isFinite(parseFloat(v.x));});
+    var hls=(spec.hlines||[]).filter(function(h){return isFinite(parseFloat(h.y));});
+    var bars=spec.bars&&Array.isArray(spec.bars.values)&&spec.bars.values.length?spec.bars:null;
+    if(!funcs.length&&!pts.length&&!segs.length&&!vls.length&&!hls.length&&!bars) return null;
+
+    /* legend */
+    funcs.forEach(function(f){var c=document.createElement('span');c.className='lm-plot-chip';var d=document.createElement('i');d.style.background=f.color;c.appendChild(d);c.appendChild(document.createTextNode(f.label));legend.appendChild(c);});
+    if(!funcs.length) legend.style.display='none';
+
+    /* initial view */
+    var view;
+    function autoView(){
+      var xmin=num(spec.xmin,null),xmax=num(spec.xmax,null),ymin=num(spec.ymin,null),ymax=num(spec.ymax,null);
+      if(bars){
+        var vals=bars.values.map(function(v){return num(v,0);});
+        return {x0:-0.6,x1:vals.length-0.4,y0:Math.min(0,Math.min.apply(null,vals))*1.1,y1:Math.max(1,Math.max.apply(null,vals))*1.15};
+      }
+      var xs=[],ys=[];
+      pts.forEach(function(p){xs.push(+p.x);ys.push(+p.y);});
+      segs.forEach(function(s2){xs.push(+s2.x1,+s2.x2);ys.push(+s2.y1,+s2.y2);});
+      vls.forEach(function(v){xs.push(+v.x);});hls.forEach(function(h){ys.push(+h.y);});
+      funcs.forEach(function(f){if(f.from!=null)xs.push(f.from);if(f.to!=null)xs.push(f.to);});
+      if(xmin==null||xmax==null){
+        var lo=xs.length?Math.min.apply(null,xs):-5,hi=xs.length?Math.max.apply(null,xs):5;
+        var pad=Math.max((hi-lo)*0.25,2);lo=Math.min(lo-pad,-1);hi=Math.max(hi+pad,1);
+        if(xmin==null)xmin=lo;if(xmax==null)xmax=hi;
+      }
+      if(ymin==null||ymax==null){
+        var all=ys.slice(),n=240;var havePts=ys.length>0;
+        funcs.forEach(function(f){for(var k=0;k<=n;k++){var x=xmin+(xmax-xmin)*k/n;if(f.from!=null&&x<f.from)continue;if(f.to!=null&&x>f.to)continue;var y=f.fn(x);if(isFinite(y)&&Math.abs(y)<1e6)all.push(y);}});
+        var lo2=all.length?Math.min.apply(null,all):-5,hi2=all.length?Math.max.apply(null,all):5;
+        if(all.length>8){all.sort(function(a,b){return a-b;});var q1=all[Math.floor(all.length*0.03)],q2=all[Math.ceil(all.length*0.97)-1];var core=q2-q1;if(core>0&&(hi2-lo2)>core*4){lo2=Math.min(q1,ys.length?Math.min.apply(null,ys):q1);hi2=Math.max(q2,ys.length?Math.max.apply(null,ys):q2);}}
+        if(havePts){lo2=Math.min.apply(null,ys);hi2=Math.max.apply(null,ys);}
+        var pad2=Math.max((hi2-lo2)*(havePts?0.55:0.15),1.2);lo2=Math.min(lo2-pad2,-1);hi2=Math.max(hi2+pad2,1);
+        if(ymin==null)ymin=lo2;if(ymax==null)ymax=hi2;
+      }
+      if(xmax<=xmin){xmin=-5;xmax=5;}if(ymax<=ymin){ymin=-5;ymax=5;}
+      return {x0:xmin,x1:xmax,y0:ymin,y1:ymax};
+    }
+    view=autoView();var home={x0:view.x0,x1:view.x1,y0:view.y0,y1:view.y1};
+
+    var W=0,H=0,dpr=1,ctx=cv.getContext('2d'),hover=null;
+    var M={l:46,r:16,t:14,b:34};
+    function X(x){return M.l+(x-view.x0)/(view.x1-view.x0)*(W-M.l-M.r);}
+    function Y(y){return H-M.b-(y-view.y0)/(view.y1-view.y0)*(H-M.t-M.b);}
+    function invX(px){return view.x0+(px-M.l)/(W-M.l-M.r)*(view.x1-view.x0);}
+    function invY(py){return view.y0+(H-M.b-py)/(H-M.t-M.b)*(view.y1-view.y0);}
+    var FONT='12px Vazirmatn, Tahoma, sans-serif';
+
+    function draw(){
+      if(!W||!H) return;
+      var ink=css('--ink','#eee'),dim=css('--dim','#999'),line=css('--line','rgba(255,255,255,.1)'),strong=css('--line-strong','rgba(255,255,255,.25)');
+      var bg=css('--bg-soft','#111');
+      ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);ctx.direction='ltr';
+      ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+      var pw=W-M.l-M.r,ph=H-M.t-M.b;
+      ctx.save();ctx.beginPath();ctx.rect(M.l,M.t,pw,ph);ctx.clip();
+      ctx.font=FONT;ctx.textBaseline='middle';
+      // grid
+      var sx=niceStep(view.x1-view.x0,Math.max(4,pw/70)),sy=niceStep(view.y1-view.y0,Math.max(4,ph/55));
+      ctx.lineWidth=1;
+      var gx,gy;
+      for(gx=Math.ceil(view.x0/sx)*sx;gx<=view.x1+1e-9;gx+=sx){ctx.strokeStyle=Math.abs(gx)<1e-9?'transparent':line;ctx.beginPath();ctx.moveTo(Math.round(X(gx))+.5,M.t);ctx.lineTo(Math.round(X(gx))+.5,H-M.b);ctx.stroke();}
+      for(gy=Math.ceil(view.y0/sy)*sy;gy<=view.y1+1e-9;gy+=sy){ctx.strokeStyle=Math.abs(gy)<1e-9?'transparent':line;ctx.beginPath();ctx.moveTo(M.l,Math.round(Y(gy))+.5);ctx.lineTo(W-M.r,Math.round(Y(gy))+.5);ctx.stroke();}
+      // axes
+      ctx.strokeStyle=strong;ctx.lineWidth=1.6;
+      if(view.y0<=0&&view.y1>=0&&!bars){ctx.beginPath();ctx.moveTo(M.l,Y(0));ctx.lineTo(W-M.r,Y(0));ctx.stroke();}
+      if(view.x0<=0&&view.x1>=0&&!bars){ctx.beginPath();ctx.moveTo(X(0),M.t);ctx.lineTo(X(0),H-M.b);ctx.stroke();}
+      if(bars){ctx.beginPath();ctx.moveTo(M.l,Y(0));ctx.lineTo(W-M.r,Y(0));ctx.stroke();}
+      // areas
+      areas.forEach(function(a){
+        var x0=a.from==null?view.x0:a.from,x1=a.to==null?view.x1:a.to;
+        ctx.beginPath();var started=false,n=200;
+        for(var k=0;k<=n;k++){var x=x0+(x1-x0)*k/n,y=a.fn(x);if(!isFinite(y))continue;if(!started){ctx.moveTo(X(x),Y(0));started=true;}ctx.lineTo(X(x),Y(y));}
+        if(started){ctx.lineTo(X(x1),Y(0));ctx.closePath();ctx.globalAlpha=.2;ctx.fillStyle=a.color;ctx.fill();ctx.globalAlpha=1;}
+      });
+      // vlines/hlines
+      ctx.setLineDash([6,5]);ctx.lineWidth=1.4;ctx.strokeStyle=dim;
+      vls.forEach(function(v){ctx.beginPath();ctx.moveTo(X(+v.x),M.t);ctx.lineTo(X(+v.x),H-M.b);ctx.stroke();});
+      hls.forEach(function(h){ctx.beginPath();ctx.moveTo(M.l,Y(+h.y));ctx.lineTo(W-M.r,Y(+h.y));ctx.stroke();});
+      ctx.setLineDash([]);
+      // bars
+      if(bars){
+        var cnt=bars.values.length,bw=Math.min(pw/cnt*0.6,70);
+        bars.values.forEach(function(v,k){
+          v=num(v,0);var cx=X(k),col=PALETTE[k%PALETTE.length];
+          var g=ctx.createLinearGradient(0,Y(v),0,Y(0));g.addColorStop(0,col);g.addColorStop(1,col+'99');
+          ctx.fillStyle=g;var top=Math.min(Y(v),Y(0)),hh=Math.abs(Y(v)-Y(0));
+          ctx.beginPath();if(ctx.roundRect)ctx.roundRect(cx-bw/2,top,bw,hh,6);else ctx.rect(cx-bw/2,top,bw,hh);ctx.fill();
+          ctx.fillStyle=ink;ctx.textAlign='center';ctx.fillText(fmt(v),cx,Y(v)-10);
+        });
+      }
+      // segments
+      segs.forEach(function(s2,k){
+        ctx.strokeStyle=s2.color||PALETTE[(k+2)%PALETTE.length];ctx.lineWidth=2.2;ctx.setLineDash(s2.dash?[6,5]:[]);
+        ctx.beginPath();ctx.moveTo(X(+s2.x1),Y(+s2.y1));ctx.lineTo(X(+s2.x2),Y(+s2.y2));ctx.stroke();ctx.setLineDash([]);
+      });
+      // functions
+      funcs.forEach(function(f){
+        ctx.strokeStyle=f.color;ctx.lineWidth=2.6;ctx.lineJoin='round';ctx.lineCap='round';ctx.setLineDash(f.dash?[8,6]:[]);
+        var x0=f.from==null?view.x0:Math.max(f.from,view.x0),x1=f.to==null?view.x1:Math.min(f.to,view.x1);
+        var n=Math.max(300,Math.floor(pw*1.5)),prevY=null,pen=false,prevPy=0;
+        ctx.beginPath();
+        for(var k=0;k<=n;k++){
+          var x=x0+(x1-x0)*k/n,y=f.fn(x);
+          if(!isFinite(y)){pen=false;prevY=null;continue;}
+          var py=Y(y);
+          if(pen&&prevY!==null&&Math.abs(py-prevPy)>ph*0.9&&(y-prevY)*(py-prevPy)!==0&&Math.abs(y-prevY)>(view.y1-view.y0)*0.9){pen=false;}
+          if(!pen){ctx.moveTo(X(x),py);pen=true;}else ctx.lineTo(X(x),py);
+          prevY=y;prevPy=py;
+        }
+        ctx.stroke();ctx.setLineDash([]);
+      });
+      ctx.restore();
+      // tick labels
+      ctx.fillStyle=dim;ctx.font=FONT;
+      var ax=(view.y0<=0&&view.y1>=0&&!bars)?Y(0):H-M.b;
+      ctx.textAlign='center';ctx.textBaseline='top';
+      if(bars){
+        (bars.labels||[]).forEach(function(lb,k){if(k<bars.values.length){ctx.direction=dirOf(String(lb));ctx.fillText(String(lb),X(k),H-M.b+8);}});ctx.direction='ltr';
+      }else{
+        for(gx=Math.ceil(view.x0/sx)*sx;gx<=view.x1+1e-9;gx+=sx){if(Math.abs(gx)<1e-9&&view.x0<=0&&view.x1>=0&&view.y0<=0&&view.y1>=0)continue;ctx.fillText(fmt(gx),X(gx),Math.min(Math.max(ax+6,M.t+4),H-M.b+6));}
+      }
+      ctx.textAlign='right';ctx.textBaseline='middle';
+      var ay=(view.x0<=0&&view.x1>=0&&!bars)?X(0):M.l;
+      for(gy=Math.ceil(view.y0/sy)*sy;gy<=view.y1+1e-9;gy+=sy){if(Math.abs(gy)<1e-9&&!bars&&view.x0<=0&&view.x1>=0)continue;ctx.fillText(fmt(gy),Math.max(ay-6,M.l-4),Y(gy));}
+      if(!bars&&view.x0<=0&&view.x1>=0&&view.y0<=0&&view.y1>=0){ctx.textAlign='right';ctx.textBaseline='top';ctx.fillText('0',X(0)-5,Y(0)+4);}
+      // axis names
+      ctx.fillStyle=ink;ctx.font='600 12px Vazirmatn, Tahoma, sans-serif';
+      ctx.textAlign='right';ctx.textBaseline='bottom';
+      if(!bars){ctx.fillText(spec.xlabel||'x',W-M.r,Math.min(ax-6,H-M.b-4));}
+      ctx.textAlign='left';ctx.textBaseline='top';
+      if(!bars){ctx.fillText(spec.ylabel||'y',Math.min(Math.max(ay+8,M.l+4),W-40),M.t+2);}
+      else if(spec.ylabel){ctx.direction=dirOf(spec.ylabel);ctx.fillText(spec.ylabel,M.l+6,M.t+2);ctx.direction='ltr';}
+      if(bars&&spec.xlabel){ctx.textAlign='center';ctx.fillText(spec.xlabel,W/2,H-16);}
+      // points
+      ctx.font='600 12px Vazirmatn, Tahoma, sans-serif';
+      var placed=[];
+      function free(r){for(var q=0;q<placed.length;q++){var o=placed[q];if(r.x<o.x+o.w&&r.x+r.w>o.x&&r.y<o.y+o.h&&r.y+r.h>o.y)return false;}return r.x>=M.l&&r.x+r.w<=W-M.r+4&&r.y>=M.t&&r.y+r.h<=H-M.b;}
+      pts.forEach(function(p,k){
+        var px=X(+p.x),py=Y(+p.y);if(px<M.l-8||px>W-M.r+8||py<M.t-8||py>H-M.b+8)return;
+        var col=p.color||ink;
+        ctx.beginPath();ctx.arc(px,py,8,0,7);ctx.fillStyle=col;ctx.globalAlpha=.18;ctx.fill();ctx.globalAlpha=1;
+        ctx.beginPath();ctx.arc(px,py,4.6,0,7);
+        if(p.open){ctx.fillStyle=bg;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=col;ctx.stroke();}else{ctx.fillStyle=col;ctx.fill();}
+        var lb=iso(p.label!=null?p.label:'('+fmt(+p.x)+', '+fmt(+p.y)+')');
+        if(lb){
+          var tw=ctx.measureText(lb).width+8,th=20;
+          var cand=[[9,-th-5],[9,5],[-tw-9,-th-5],[-tw-9,5],[-tw/2,-th-12],[-tw/2,12]],pick=cand[0];
+          for(var c2=0;c2<cand.length;c2++){var r={x:px+cand[c2][0],y:py+cand[c2][1],w:tw,h:th};if(free(r)){pick=cand[c2];break;}}
+          var rr={x:px+pick[0],y:py+pick[1],w:tw,h:th};placed.push(rr);
+          ctx.fillStyle=bg;ctx.globalAlpha=.85;ctx.fillRect(rr.x,rr.y,rr.w,rr.h);ctx.globalAlpha=1;
+          ctx.direction=dirOf(lb);ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=ink;
+          ctx.fillText(lb,rr.x+rr.w/2,rr.y+rr.h/2+1);ctx.direction='ltr';
+        }
+      });
+      // line labels
+      ctx.font='500 11.5px Vazirmatn, Tahoma, sans-serif';ctx.fillStyle=dim;ctx.textAlign='left';ctx.textBaseline='bottom';
+      vls.forEach(function(v){if(v.label){ctx.direction=dirOf(v.label);ctx.textAlign=ctx.direction==='rtl'?'right':'left';ctx.fillText(iso(v.label),X(+v.x)+(ctx.direction==='rtl'?-5:5),M.t+34);ctx.direction='ltr';ctx.textAlign='left';}});
+      hls.forEach(function(h){if(h.label){ctx.direction=dirOf(h.label);ctx.textAlign=ctx.direction==='rtl'?'right':'left';ctx.fillText(iso(h.label),ctx.direction==='rtl'?W-M.r-6:M.l+6,Y(+h.y)-4);ctx.direction='ltr';ctx.textAlign='left';}});
+      segs.forEach(function(s2){if(s2.label){ctx.direction=dirOf(s2.label);ctx.textAlign='center';ctx.fillText(iso(s2.label),(X(+s2.x1)+(+0)+X(+s2.x2))/2,(Y(+s2.y1)+Y(+s2.y2))/2-8);ctx.direction='ltr';ctx.textAlign='left';}});
+      // hover
+      if(hover&&!bars){
+        var hx=hover.x;ctx.strokeStyle=dim;ctx.lineWidth=1;ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(X(hx),M.t);ctx.lineTo(X(hx),H-M.b);ctx.stroke();ctx.setLineDash([]);
+        funcs.forEach(function(f){
+          if(f.from!=null&&hx<f.from)return;if(f.to!=null&&hx>f.to)return;var y=f.fn(hx);if(!isFinite(y))return;
+          var py=Y(y);if(py<M.t||py>H-M.b)return;
+          ctx.beginPath();ctx.arc(X(hx),py,5,0,7);ctx.fillStyle=f.color;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=bg;ctx.stroke();
+        });
+      }
+      // frame
+      ctx.strokeStyle=line;ctx.lineWidth=1;ctx.strokeRect(M.l+.5,M.t+.5,pw-1,ph-1);
+    }
+
+    function layout(){
+      var w=wrap.clientWidth||root.clientWidth;if(!w)return;
+      var full=root.classList.contains('full');
+      var h=full?wrap.clientHeight:Math.round(Math.min(Math.max(w*0.72,230),440));
+      if(!full)wrap.style.height=h+'px';else wrap.style.height='';
+      dpr=Math.min(window.devicePixelRatio||1,3);
+      W=w;H=full?wrap.clientHeight:h;
+      cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+      cv.style.height=full?'100%':h+'px';
+      M.l=W<380?38:46;
+      draw();
+    }
+    function zoom(f,cx,cy){
+      var mx=cx==null?(view.x0+view.x1)/2:cx,my=cy==null?(view.y0+view.y1)/2:cy;
+      view.x0=mx-(mx-view.x0)*f;view.x1=mx+(view.x1-mx)*f;view.y0=my-(my-view.y0)*f;view.y1=my+(view.y1-my)*f;draw();
+    }
+    bIn.addEventListener('click',function(){zoom(0.7);});
+    bOut.addEventListener('click',function(){zoom(1.4);});
+    bRes.addEventListener('click',function(){view={x0:home.x0,x1:home.x1,y0:home.y0,y1:home.y1};draw();});
+    bFull.addEventListener('click',function(){
+      var on=root.classList.toggle('full');bFull.textContent=on?'✕':'⛶';
+      document.body.style.overflow=on?'hidden':'';
+      setTimeout(layout,30);
+    });
+    bDl.addEventListener('click',function(){
+      try{
+        var out=document.createElement('canvas');out.width=cv.width;out.height=cv.height;var oc=out.getContext('2d');
+        oc.drawImage(cv,0,0);
+        var a=document.createElement('a');a.download='lamora-graph.png';a.href=out.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove();
+      }catch(e){}
+    });
+    cv.addEventListener('wheel',function(e){if(e.pointerType==='touch')return;e.preventDefault();var r=cv.getBoundingClientRect();zoom(e.deltaY>0?1.12:0.89,invX(e.clientX-r.left),invY(e.clientY-r.top));},{passive:false});
+    var drag=null;
+    cv.addEventListener('pointerdown',function(e){
+      var r=cv.getBoundingClientRect();
+      if(e.pointerType==='mouse'){drag={x:e.clientX,y:e.clientY,v:{x0:view.x0,x1:view.x1,y0:view.y0,y1:view.y1}};try{cv.setPointerCapture(e.pointerId);}catch(_){}} 
+      hover={x:invX(e.clientX-r.left)};updateRead();draw();
+    });
+    cv.addEventListener('pointermove',function(e){
+      var r=cv.getBoundingClientRect();
+      if(drag){
+        var dx=(e.clientX-drag.x)/(W-M.l-M.r)*(drag.v.x1-drag.v.x0),dy=(e.clientY-drag.y)/(H-M.t-M.b)*(drag.v.y1-drag.v.y0);
+        view={x0:drag.v.x0-dx,x1:drag.v.x1-dx,y0:drag.v.y0+dy,y1:drag.v.y1+dy};
+      }
+      hover={x:invX(e.clientX-r.left)};updateRead();draw();
+    });
+    cv.addEventListener('pointerup',function(){drag=null;});
+    cv.addEventListener('pointerleave',function(){drag=null;if(hover){hover=null;read.textContent='\u00a0';draw();}});
+    cv.addEventListener('dblclick',function(){bRes.click();});
+    function updateRead(){
+      if(!hover||bars){return;}
+      var parts=['x = '+fmt(hover.x)];
+      funcs.forEach(function(f,k){
+        if(f.from!=null&&hover.x<f.from)return;if(f.to!=null&&hover.x>f.to)return;
+        var y=f.fn(hover.x);parts.push((funcs.length>1?'y'+(k+1):'y')+' = '+(isFinite(y)?fmt(y):'تعریف‌نشده'));
+      });
+      read.textContent=parts.join('   |   ');
+    }
+    root._layout=layout;root._draw=draw;
+    return root;
+  }
+
+  /* ---------- upgrade code blocks in chat ---------- */
+  var ALL=new Set();
+  function upgrade(scope){
+    var blocks=scope.querySelectorAll?scope.querySelectorAll('.md-code-block'):[];
+    Array.prototype.forEach.call(blocks,function(b){
+      if(b.dataset.plotDone)return;
+      var lang=b.querySelector('.md-code-lang'),code=b.querySelector('.md-code-content');
+      if(!lang||!code)return;
+      var l=lang.textContent.trim().toLowerCase();
+      if(['plot','graph','json','chart','code','js','javascript'].indexOf(l)<0)return;
+      b.dataset.plotDone='1';
+      var spec;
+      try{
+        var txt=code.textContent.replace(/^\s*```\w*\s*|\s*```\s*$/g,'').replace(/,\s*([}\]])/g,'$1');
+        spec=JSON.parse(txt);
+      }catch(e){return;}
+      if(l!=='plot'&&l!=='graph'){ if(!spec||typeof spec!=='object'||!(spec.functions||spec.points||spec.bars||spec.segments||spec.vlines||spec.hlines))return; }
+      var w;try{w=build(spec);}catch(e){w=null;}
+      if(!w)return;
+      b.parentNode.replaceChild(w,b);
+      ALL.add(w);
+      requestAnimationFrame(function(){w._layout();});
+    });
+  }
+  function start(){
+    var ci=document.getElementById('chatInner');if(!ci)return;
+    upgrade(ci);
+    new MutationObserver(function(muts){
+      var hit=false;muts.forEach(function(m){if(m.addedNodes.length)hit=true;});
+      if(hit)upgrade(ci);
+    }).observe(ci,{childList:true,subtree:true});
+    window.addEventListener('resize',function(){ALL.forEach(function(w){if(w.isConnected)w._layout();else ALL.delete(w);});});
+    new MutationObserver(function(){ALL.forEach(function(w){if(w.isConnected)w._draw();});}).observe(document.body,{attributes:true,attributeFilter:['data-theme','class']});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+  window.__lmPlot={compile:compile,build:build};
 })();
 </script>
 </body>
