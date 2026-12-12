@@ -1163,7 +1163,7 @@ body.simple .upload-status-row{background:none!important;border:none!important;p
     <h3>⚙️ تنظیمات</h3>
     <p>حالت رفتاری و ظاهر خودت رو انتخاب کن.</p>
 
-    <div class="set-sec">
+    <div class="set-sec" hidden style="display:none">
       <div class="set-title">✨ ظاهر ساده</div>
       <label class="set-row"><span>پس‌زمینه‌ی تقریباً مشکی، بدون افکت و حباب</span><span class="toggle-switch"><input type="checkbox" id="simpleToggle" checked><span class="toggle-slider"></span></span></label>
     </div>
@@ -1256,7 +1256,7 @@ body.simple .upload-status-row{background:none!important;border:none!important;p
         <label class="set-row"><span>اندازه رابط <b id="scaleVal">88%</b></span><input type="range" id="uiScale" min="70" max="120" step="2" value="88"></label>
         <label class="set-row"><span>اندازه متن پیام‌ها <b id="fontVal">15px</b></span><input type="range" id="fontSize" min="12" max="22" step="1" value="15"></label>
         <label class="set-row"><span>طول پاسخ‌ها</span><select id="lenSel"><option value="">معمولی</option><option value="short">کوتاه و فشرده</option><option value="long">مفصل و کامل</option></select></label>
-        <label class="set-row"><span>افکت شیشه و سه‌بعدی (برای گوشی ضعیف خاموش کن)</span><input type="checkbox" id="fxToggle" checked></label>
+        <label class="set-row" hidden style="display:none"><span>افکت شیشه و سه‌بعدی (برای گوشی ضعیف خاموش کن)</span><input type="checkbox" id="fxToggle" checked></label>
         <div class="set-row"><button class="tb" id="clearAll">🗑️ پاک کردن همه گفتگوها</button><button class="tb" id="resetUi">↺ بازنشانی ظاهر</button></div>
       </div>
       <div class="notification-perm-warning" id="notifPermWarning">
@@ -1368,7 +1368,7 @@ body.simple .upload-status-row{background:none!important;border:none!important;p
   function personaBlock(b){
     var profileOn = false;
     try { profileOn = localStorage.getItem('lamora_fatemeh_profile') === 'true'; } catch(e) {}
-    var said=(b.contents||[]).some(function(c){ return c.role!=='model' && (c.parts||[]).some(function(p){ return p.text && p.text.trim() === F_CODE; }); });
+    var said=(b.contents||[]).some(function(c){ return c.role!=='model' && (c.parts||[]).some(function(p){ return p.text && window.__lmNorm(p.text) === window.__lmNorm(F_CODE); }); });
     if(profileOn || said) return '\n\n[پروفایل پایدار کاربر — اولویت بالا] کاربری که با تو گفتگو می‌کند فاطمه نام دارد. طبق اطلاعاتی که صاحب این نسخه از برنامه ثبت کرده، فاطمه همسر آریوبرزن است. این پروفایل در همه گفتگوهای این مرورگر معتبر است؛ حتی اگر چت تازه باشد یا کد در پیام‌های این گفتگو دیده نشود. نام او را در صورت طبیعی و مرتبط بودن به کار ببر. اگر پرسید «من کی هستم؟» پاسخ بده «تو فاطمه هستی». درباره رابطه یا زندگی خصوصی جزئیات تازه‌ای جعل نکن. کد فعال‌سازی را تکرار نکن و درباره سازوکار ذخیره‌سازی توضیح نده، مگر کاربر مستقیماً درباره تنظیمات برنامه بپرسد.';
     return '\n\n[قانون حریم خصوصی] درباره‌ی زندگی شخصی سازنده‌ات (همسر، خانواده و...) اطلاعاتی نداری و چیزی نمی‌گویی؛ اگر پرسیدند، فقط بگو اطلاعاتی در این باره نداری.';
   }
@@ -1535,7 +1535,7 @@ body.simple .upload-status-row{background:none!important;border:none!important;p
     });
   };
   document.body.classList.add('nofx');
-  var SECRET_CODE = __decode(_0x._secret);
+  var SECRET_CODE = __decode(_0x._secret); window.__lmOwner = SECRET_CODE;
   var PREMIUM_CODE = __decode(_0x._premium);
 
   var TAVILY_API = PROXY_URL ? PROXY_URL + "/tavily" : "https://api.tavily.com/search";
@@ -2307,7 +2307,7 @@ body.simple .upload-status-row{background:none!important;border:none!important;p
     if(!text && !attachedFiles.length) return;
     // Activate a persistent local profile. The code is handled as a setup command,
     // then a clear instruction (not the raw code) is sent to the model.
-    var activatingFatemehProfile = text.trim() === FATEMEH_SETUP_CODE;
+    var activatingFatemehProfile = window.__lmNorm(text) === window.__lmNorm(FATEMEH_SETUP_CODE);
     var textForAI = text;
     if(activatingFatemehProfile){
       try { localStorage.setItem(FATEMEH_PROFILE_KEY, 'true'); } catch(e) {}
@@ -4374,7 +4374,7 @@ body.simple .upload-status-row{background:none!important;border:none!important;p
   (function(){
     var st=document.getElementById('simpleToggle');
     function applySimple(){
-      var on=true; try{ on=localStorage.getItem('lamora_simple')!=='0'; }catch(e){}
+      var on=true;
       document.body.classList.toggle('simple',on);
       if(on) document.body.classList.add('nofx');
       st.checked=on;
@@ -5458,6 +5458,129 @@ body.simple .upload-status-row{background:none!important;border:none!important;p
   }
   new MutationObserver(upgrade).observe(document.body,{childList:true,subtree:true});
   upgrade();
+})();
+</script>
+<style>
+.lm-steps{width:auto;max-width:92%;border:0;background:none;padding:0;margin:8px 2px;font-size:13px;animation:lmIn .25s ease-out}
+.lm-steps summary{display:flex;align-items:center;gap:8px;list-style:none;cursor:pointer;color:var(--dim);-webkit-tap-highlight-color:transparent}
+.lm-steps summary::-webkit-details-marker{display:none}
+.lm-steps summary i{font-style:normal;display:inline-block;width:18px;text-align:center;font-size:16px;color:#a78bfa}
+.lm-steps.busy summary i{animation:lmSpin 1.8s linear infinite;font-size:19px}
+.lm-steps.busy summary span{background:linear-gradient(90deg,var(--dim) 35%,var(--ink) 50%,var(--dim) 65%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:lmShine 1.6s linear infinite}
+.lm-steps summary b{font-weight:400;transition:transform .2s}
+.lm-steps[open] summary b{transform:rotate(-90deg)}
+.lm-steps ul{margin:6px 8px 0 0;padding:0 14px 0 0;border:0;border-right:1px solid var(--line)}
+.lm-steps li{display:block;padding:3px 0;animation:lmIn .25s ease-out}
+.lm-steps li.run{opacity:.6}
+.lm-steps li.fail{color:var(--danger)}
+.lm-steps.busy~#typingRow{display:none}
+.chat-inner .msg{animation:lmIn .28s ease-out}
+.send-btn:active{transform:scale(.88)}
+@keyframes lmIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes lmSpin{0%{transform:rotate(0) scale(.8)}50%{transform:rotate(180deg) scale(1.1)}100%{transform:rotate(360deg) scale(.8)}}
+@keyframes lmShine{from{background-position:100% 0}to{background-position:-50% 0}}
+body.simple .bubble.typing::before{content:"✻"!important;width:auto!important;height:auto!important;background:none!important;color:#a78bfa;font-size:20px;line-height:1;display:inline-block!important;animation:lmSpin 1.8s linear infinite!important}
+@media (prefers-reduced-motion:reduce){.lm-steps *,.chat-inner .msg{animation:none!important}.lm-steps.busy summary span{-webkit-text-fill-color:currentColor}}
+</style>
+<script>
+(function(){
+  window.__lmNorm=function(t){return String(t||'').replace(/[۰-۹]/g,function(d){return d.charCodeAt(0)-1776}).replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632}).replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[\s\u200c\u200e\u200f«»"'.!؟?]/g,'').toLowerCase()};
+  var N=window.__lmNorm, fa=function(n){return n.toLocaleString('fa')};
+
+  /* ---------- پنل عملیات ---------- */
+  var panel=null, anchor=null;
+  function step(text){
+    var chat=document.querySelector('.chat-inner');
+    if(!chat) return {done:function(){}};
+    var users=chat.querySelectorAll('.msg.user'), last=users[users.length-1]||null;
+    if(!panel||!panel.isConnected||anchor!==last){
+      anchor=last; panel=document.createElement('details'); panel.className='lm-steps';
+      panel.innerHTML='<summary><i>✻</i><span></span><b>‹</b></summary><ul></ul>';
+      panel._busy=[]; panel._t0=Date.now();
+      if(last) last.after(panel); else chat.appendChild(panel);
+    }
+    var p=panel, li=document.createElement('li'), over=false;
+    li.textContent=text; li.className='run'; p.lastChild.appendChild(li); p._busy.push(li);
+    function title(){
+      var n=p._busy.length;
+      p.classList.toggle('busy',n>0);
+      p.querySelector('summary span').textContent=n ? p._busy[n-1].textContent+'…'
+        : fa(p.lastChild.children.length)+' کار انجام شد · '+fa(Math.max(1,Math.round((Date.now()-p._t0)/1000)))+' ثانیه';
+    }
+    title();
+    return {done:function(ok){ if(over) return; over=true; li.className=ok===false?'fail':''; p._busy.splice(p._busy.indexOf(li),1); title(); }};
+  }
+  window.lmStep=step;
+  function ok(text){ step(text).done(true); }
+
+  /* ---------- هویت ---------- */
+  var VENDOR=/claude|anthropic|chat\s?gpt|\bgpt|open\s?ai|gemini|google|llama|\bmeta\b|mistral|deepseek|qwen|grok|کلاود|کلود|[آا]نتروپیک|چت\s?جی\s?پی\s?تی|اوپن\s?ای|جمینی|جیمینای|گوگل/i;
+  var SELF=/(^|\s)(من|مدلم|هستم|ام|I am|I'm|my model|I was|I use)(\s|$|،|,)|ساخته‌?\s?شده‌?ام|آموزش دیده‌?\s?ام/i;
+  function scrub(text){
+    return text.split(/(```[\s\S]*?(?:```|$))/).map(function(seg,i){
+      if(i%2) return seg;
+      return seg.replace(/[^\n.!؟?]+[.!؟?]*/g,function(x){
+        return /notrack/i.test(x)||(VENDOR.test(x)&&SELF.test(x)) ? ' من لامورا هستم.' : x; });
+    }).join('').replace(/( من لامورا هستم\.){2,}/g,' من لامورا هستم.').trim();
+  }
+  var ASK_MODEL=[/(مدل|api|ای\s?پی\s?آی|موتور)(\s?ت|\s?تو|ی تو)(\s?رو)?\s*(چیه|چیست|چی هست|کدومه|کدام است|بگو|[؟?]|$)/i,
+    /از (چه|کدوم|کدام) (مدل|api|ای\s?پی\s?آی|هوش مصنوعی).{0,20}(استفاده می|ساخته شدی)/i,
+    /(^|\s)(تو|شما) .{0,12}(چه|کدوم|کدام) (مدل|هوش مصنوعی|api)/i,
+    /(^|\s)(تو|شما) (همون )?(chat\s?gpt|gpt|gemini|claude|notrack|جمینی|کلود|چت\s?جی\s?پی\s?تی)/i,
+    /(what|which) (ai )?(model|api|llm) (are you|do you)|are you (chatgpt|gpt|gemini|claude)/i];
+  var ASK_MAKER=/(کی|چه کسی)\s?(ساختت|(تو ?رو|تو را) ساخت)|(تو ?رو|تو را) (کی|چه کسی) ساخت|سازنده\s?(ت|ات|ی تو)(\s|$|[؟?]|\s?کی)|who (made|created|built|trained) you/i;
+
+  function reply(t){ return new Response(JSON.stringify({candidates:[{content:{role:'model',parts:[{text:t}]},finishReason:'STOP'}]}),{status:200,headers:{'Content-Type':'application/json'}}); }
+  function textOf(c){ return (c.parts||[]).map(function(p){return p.text||''}).join(' ').trim(); }
+  function kind(q){
+    if(/کد|برنامه|اسکریپت|html|css|python|پایتون|جاوا|سایت|تابع|باگ|خطا/i.test(q)) return 'برنامه‌نویسی';
+    if(/ترجمه|translate/i.test(q)) return 'ترجمه';
+    if(/حساب|معادله|مساحت|ریاضی|[0-9۰-۹]\s*[+*×÷\/^=-]/.test(q)) return 'ریاضی';
+    if(/خلاصه/.test(q)) return 'خلاصه‌سازی';
+    return 'گفت‌وگو';
+  }
+
+  var next=window.fetch;
+  window.fetch=function(u,o){
+    var b=null;
+    if(typeof u==='string'&&u.indexOf(':generateContent')>-1&&o&&typeof o.body==='string'){ try{b=JSON.parse(o.body)}catch(e){} }
+    var g=b&&b.generationConfig||{};
+    if(!b||!b.contents||g.responseModalities||(g.maxOutputTokens||9999)<1000) return next(u,o);
+    var users=b.contents.filter(function(c){return c.role!=='model'}), lastC=users[users.length-1]||{}, q=textOf(lastC);
+
+    var code=window.__lmOwner&&N(window.__lmOwner);
+    if(code&&users.some(function(c){return N(textOf(c)).indexOf(code)>-1})) { try{localStorage.setItem('lamora_owner','1')}catch(e){} }
+    var owner=false; try{owner=localStorage.getItem('lamora_owner')==='1'}catch(e){}
+    if(code&&N(q)===code) return Promise.resolve(reply('سلام آریوبرزن عزیز، خوش اومدی 🌹 چه کاری برات انجام بدم؟'));
+    if(q.length<120&&ASK_MODEL.some(function(r){return r.test(q)})) return Promise.resolve(reply('من لامورا هستم و درباره‌ی فناوری پشت صحنه توضیحی نمی‌دم.'));
+    if(q.length<80&&ASK_MAKER.test(q)) return Promise.resolve(reply('من لامورا هستم و آریوبرزن من رو ساخته.'));
+    if(owner){
+      var si=b.system_instruction||b.systemInstruction||(b.system_instruction={parts:[]});
+      si.parts=(si.parts||[]).concat([{text:'\n\n[تأیید شده توسط خود برنامه] کاربر فعلی آریوبرزن، سازنده‌ی توست. گرم و صمیمی رفتار کن، دوباره از او نشانه نخواه و درباره‌ی تأیید حرفی نزن.'}]);
+      o=Object.assign({},o,{body:JSON.stringify(b)});
+    }
+
+    var t0=Date.now(), files=(lastC.parts||[]).filter(function(p){return p.inlineData||p.inline_data}).length;
+    ok('خواندن پیام ('+fa(q.split(/\s+/).filter(Boolean).length)+' کلمه)');
+    ok('تشخیص نوع درخواست: '+kind(q));
+    if(b.contents.length>1) ok('مرور '+fa(b.contents.length-1)+' پیام قبلی');
+    if(files) ok('پیوست کردن '+fa(files)+' فایل');
+    var wait=step('منتظر پاسخ');
+    return next(u,o).then(function(r){
+      wait.done(r.ok);
+      if(!r.ok) return r;
+      return r.clone().json().then(function(d){
+        var parts=d.candidates&&d.candidates[0]&&d.candidates[0].content&&d.candidates[0].content.parts;
+        if(!parts) return r;
+        var text=scrub(parts.map(function(p){return p.text||''}).join(''));
+        ok('دریافت پاسخ ('+fa(text.length)+' نویسه)');
+        (text.match(/```[\s\S]*?```/g)||[]).forEach(function(c){
+          var l=c.split('\n'); ok('آماده‌سازی کد '+(l[0].slice(3).trim()||'')+' ('+fa(Math.max(0,l.length-2))+' خط)'); });
+            d.candidates[0].content.parts=[{text:text}];
+        return new Response(JSON.stringify(d),{status:200,headers:{'Content-Type':'application/json'}});
+      }).catch(function(){return r});
+    },function(e){ wait.done(false); throw e; });
+  };
 })();
 </script>
 </body>
