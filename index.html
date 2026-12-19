@@ -1334,7 +1334,7 @@ body.simple .upload-status-row{background:none!important;border:none!important;p
       <label class="set-row"><span>پس‌زمینه‌ی تقریباً مشکی، بدون افکت و حباب</span><span class="toggle-switch"><input type="checkbox" id="simpleToggle" checked><span class="toggle-slider"></span></span></label>
     </div>
 
-    <div style="text-align:center;font-size:11px;color:var(--dimmer);margin:2px 0 10px">نسخه ۱۴ · صدای Gemini 3.8 + DeepAI + Unsplash</div>
+    <div style="text-align:center;font-size:11px;color:var(--dimmer);margin:2px 0 10px">نسخه ۱۵ · صدا + DeepAI + Unsplash</div>
     <div class="settings-section">
       <div class="settings-section-title">⚡ سرعت و مصرف توکن</div>
       <div class="tok-sub">حداکثر طول هر پاسخ (برای کدهای طولانی و بازی‌ها بلند یا حداکثر را انتخاب کن)</div>
@@ -5290,7 +5290,8 @@ body.simple .upload-status-row{background:none!important;border:none!important;p
   // ---- audio playback + TTS ----
   var voiceErrors=0;
   var ttsCtx=null, ttsSrc=null, ttsCooldownUntil=0, ttsGoodModel=null, ttsLangOk=true;
-  var TTS_MODELS=['gemini-3.8-flash-lite-tts','gemini-3.8-flash-tts','gemini-3.1-flash-tts-preview','gemini-2.5-flash-preview-tts'];
+  var TTS_MODELS=['gemini-3.1-flash-tts-preview','gemini-2.5-flash-preview-tts','gemini-2.5-pro-preview-tts','gemini-3.8-flash-lite-tts','gemini-3.8-flash-tts'];
+  var lmDeadTts={};
   window.__lmTtsErr='';
   function ttsVoiceName(){ try{ return localStorage.getItem('lamora_tts_voice')||'Kore'; }catch(e){ return 'Kore'; } }
   function ensureAudio(){
@@ -5331,7 +5332,8 @@ body.simple .upload-status-row{background:none!important;border:none!important;p
   function fetchTts(text){
     return new Promise(function(resolve){
       if(!ensureAudio()||!geminiTtsOn()){ resolve(null); return; }
-      var models=ttsGoodModel?[ttsGoodModel].concat(TTS_MODELS.filter(function(m){return m!==ttsGoodModel;})):TTS_MODELS.slice();
+      var models=(ttsGoodModel?[ttsGoodModel].concat(TTS_MODELS.filter(function(m){return m!==ttsGoodModel;})):TTS_MODELS.slice()).filter(function(m){ return !lmDeadTts[m]; });
+      if(!models.length){ lmDeadTts={}; models=TTS_MODELS.slice(); }
       var gotRateLimit=false, lastStatus=0, lastMsg='';
       function isNew(m){ return /^gemini-3\.8/.test(m); }
       function attempt(mi,variant){
@@ -5358,6 +5360,7 @@ body.simple .upload-status-row{background:none!important;border:none!important;p
           .then(function(r){ clearTimeout(to); return r.json().catch(function(){ return null; }).then(function(d){ return {r:r,d:d}; }); })
           .then(function(x){
             if(x.r.status===429) gotRateLimit=true;
+            if(x.r.status===404) lmDeadTts[m]=true;   // مدلی که دیگه وجود نداره رو تا آخر نشست رد می‌کنیم
             if(!x.r.ok){ lastStatus=x.r.status; lastMsg=(x.d&&x.d.error&&x.d.error.message)||''; }
             if(x.r.status===400){
               if(isNew(m)&&variant!=='nometa') return attempt(mi,'nometa');
